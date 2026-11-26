@@ -1,0 +1,14 @@
+# Secretos
+.env
+
+# Jupyter / Python
+.ipynb_checkpoints/
+__pycache__/
+
+# Editores
+.vscode/
+.cursor/
+.claude/
+
+# Salida del dashboard con datos en directo: es una fotografía que se queda obsoleta
+notebooks/dashboard_sismico_live.html

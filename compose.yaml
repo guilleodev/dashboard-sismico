@@ -1,0 +1,25 @@
+name: dashboard-sismico
+
+services:
+  jupyter:
+    build: .
+    image: dashboard-sismico-jupyter:1.0
+    ports:
+      - "127.0.0.1:8888:8888"
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:?definir en .env}
+      POSTGRES_USER: ${POSTGRES_USER:?definir en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?definir en .env}
+      JUPYTER_TOKEN: ${JUPYTER_TOKEN:?definir en .env}
+    volumes:
+      - ./notebooks:/home/jovyan/work
+    networks:
+      - observatorio
+    restart: unless-stopped
+
+networks:
+  observatorio:
+    external: true
+    name: observatorio_observatorio
