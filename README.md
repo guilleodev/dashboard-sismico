@@ -1,0 +1,98 @@
+# Dashboard Sísmico
+
+Entorno Jupyter en Docker que lee la base PostgreSQL del Observatorio Sísmico (un proyecto aparte que recoge terremotos de USGS y EMSC; no se incluye aquí) y genera un dashboard interactivo con Plotly.
+
+```text
+Cursor / navegador ── localhost:8888 ──► Jupyter (contenedor) ── red Docker ──► postgres:5432
+```
+
+## Fases del proyecto
+
+Objetivo: analizar los terremotos del Observatorio con Python y un dashboard interactivo, primero en local y después sobre una instancia en AWS, accediendo de forma remota y segura. El orden sigue lo planteado en clase: primero Jupyter en Docker conectado a la base de datos, después la infraestructura en AWS con un bastión.
+
+| Fase | Objetivo | Entregable | Estado |
+|---|---|---|---|
+| 1 | Infraestructura local | Jupyter en Docker conectado a PostgreSQL y usado desde el editor (Cursor) | Completada |
+| 2 | Análisis y dashboard | Cuaderno con extracción, limpieza, KPIs y dashboard Plotly exportable a HTML | Completada |
+| 3 | AWS: instancia y acceso seguro | EC2 creada con grupo de seguridad cerrado (solo SSH desde mi IP), par de claves, huella del servidor verificada y primera conexión SSH | Pendiente |
+| 4 | AWS: servicios y datos | Docker, PostgreSQL con `historico` y `geo` cargados, usuario de solo lectura y Jupyter, sin puertos abiertos a Internet | Pendiente |
+| 5 | Trabajo remoto | Túneles a 5432 y 8888, editor conectado por SSH y cuaderno de la fase 2 ejecutado contra la base de AWS | Pendiente |
+| 6 | Automatización y extras | Script Bash de despliegue y túneles; opcionalmente VPN y publicación en Netlify | Pendiente |
+
+### Fase 1 · Infraestructura local
+Jupyter en un contenedor Docker, en la misma red que PostgreSQL, y el editor usándolo como kernel. Se verifica con `notebooks/01_pruebas_conexion.ipynb`.
+
+### Fase 2 · Análisis y dashboard
+`notebooks/dashboard_sismico.ipynb`: SQL con `psycopg` → DataFrame → EDA y limpieza → KPIs → Plotly → HTML. Se trabaja con el histórico de 2025.
+
+### Fase 3 · AWS: instancia y acceso seguro
+- Crear la EC2 que hace de bastión de red y, después, aloja los servicios.
+- Grupo de seguridad cerrado: solo el puerto 22 (SSH) y solo desde mi IP.
+- Generar un par de claves: la privada se queda en el equipo local y la pública se instala en el servidor.
+- Comprobar la **huella digital** del servidor SSH antes de confiar en él y hacer la primera conexión.
+- Decisión pendiente: bastión en una instancia separada o en la misma máquina que los datos (propuesta: una sola EC2, más simple y barata).
+
+### Fase 4 · AWS: servicios y datos
+- Instalar Docker, clonar el repositorio y levantar el `docker compose` con PostgreSQL (5432) y Jupyter (8888), escuchando solo en local.
+- Cargar los datos: volcado selectivo de los esquemas `historico` y `geo` (el backup completo es muy pesado y no hace falta), comprobando que los recuentos coinciden con la base local. Alternativa: dejar la ingesta en directo encendida unos días.
+- Crear el usuario de PostgreSQL con permisos reales de solo lectura (`sql/01_usuario_solo_lectura.sql`) para que el dashboard no use el superusuario.
+
+### Fase 5 · Trabajo remoto
+- Túneles cifrados (`ssh -i clave.pem -L ...`) hacia los puertos 5432 y 8888, sin exponerlos a Internet.
+- Conectar el editor por SSH remoto y acceder al kernel de Jupyter de AWS.
+- Ejecutar `dashboard_sismico.ipynb` contra la base de AWS: es la prueba de que el proyecto funciona de punta a punta.
+
+### Fase 6 · Automatización y extras
+- Script Bash que crea la clave, instala la pública, comprueba la huella, abre los túneles y conecta.
+- Opcionales: VPN para acceso privado, publicación del HTML estático en Netlify.
+
+> **Nota:** el reparto en seis fases y la separación en dos proyectos (Observatorio y Dashboard) son decisiones propias, no requisitos del profesor.
+
+## Requisitos
+- Docker Desktop.
+- El proyecto del Observatorio levantado (al menos `postgres`), que crea la red `observatorio_observatorio`.
+
+## Puesta en marcha
+1. Copiar `.env.example` a `.env` y rellenar usuario y contraseña (los mismos que el `.env` del Observatorio) y un `JUPYTER_TOKEN` propio (por ejemplo, la salida de `openssl rand -hex 24`). `.env` está en `.gitignore`.
+2. Construir y arrancar:
+
+```powershell
+docker compose up -d --build jupyter
+```
+
+3. Abrir `http://127.0.0.1:8888/?token=<JUPYTER_TOKEN>` en el navegador, o en Cursor: *Select Kernel → Existing Jupyter Server* con esa misma URL. El token es fijo, así que la configuración de Cursor sobrevive a recrear el contenedor.
+
+4. Abrir `notebooks/dashboard_sismico.ipynb` y ejecutar todas las celdas.
+
+## Estructura
+| Ruta | Contenido |
+|---|---|
+| `Dockerfile`, `requirements.txt` | Imagen de Jupyter (fijada por digest) con `psycopg` y `plotly` en versión fija |
+| `compose.yaml` | Servicio `jupyter`, publicado solo en `127.0.0.1:8888`, unido a la red externa del Observatorio |
+| `notebooks/01_pruebas_conexion.ipynb` | Pruebas de conexión y exploración de esquemas |
+| `notebooks/dashboard_sismico.ipynb` | EDA, limpieza, KPIs, dashboard y exportación |
+| `notebooks/dashboard_sismico_historico.html` | Dashboard exportado con el histórico de 2025 (necesita internet para cargar Plotly desde CDN). La versión `_live` se genera al ejecutar con `ORIGEN = "live"` y no se versiona |
+| `sql/01_usuario_solo_lectura.sql` | Opcional: usuario con permisos solo de lectura |
+
+## Origen de los datos
+Se cambia con `ORIGEN` en el notebook:
+- `historico`: catálogo USGS de 2025 (magnitud ≥ 4), 18.302 eventos. Es el origen estable para el análisis.
+- `live`: flujo en tiempo real USGS + EMSC; crece con el tiempo. Se excluyen eventos `retirado`.
+
+No se mezclan porque pueden contener el mismo terremoto con distinto identificador.
+
+## Usuario de solo lectura (opcional)
+El notebook abre la sesión con `default_transaction_read_only=on`, pero eso se puede desactivar y la conexión actual usa el superusuario. Para una protección real:
+
+1. Editar la contraseña en `sql/01_usuario_solo_lectura.sql`.
+2. Ejecutarlo contra la base del Observatorio:
+
+```powershell
+Get-Content sql/01_usuario_solo_lectura.sql | docker exec -i observatorio-postgres-1 psql -U <superusuario> -d observatorio
+```
+
+3. Poner `dashboard_ro` y su contraseña en el `.env` de este proyecto y recrear el contenedor (`docker compose up -d`).
+
+## Precauciones
+- No usar `docker compose down -v` en el proyecto del Observatorio: borraría el volumen `observatorio_pgdata`.
+- El HTML exportado es una fotografía; para actualizarlo hay que volver a ejecutar el notebook.
