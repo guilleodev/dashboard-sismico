@@ -15,7 +15,7 @@ Objetivo: analizar los terremotos del Observatorio con Python y un dashboard int
 | 1 | Infraestructura local | Jupyter en Docker conectado a PostgreSQL y usado desde el editor (Cursor) | Completada |
 | 2 | Análisis y dashboard | Cuaderno con extracción, limpieza, KPIs y dashboard Plotly exportable a HTML | Completada |
 | 3 | AWS: instancia y acceso seguro | EC2 creada con grupo de seguridad cerrado (solo SSH desde mi IP), par de claves, huella del servidor verificada y primera conexión SSH | Completada |
-| 4 | AWS: servicios y datos | Docker, PostgreSQL con `historico` y `geo` cargados, usuario de solo lectura y Jupyter, sin puertos abiertos a Internet | En curso |
+| 4 | AWS: servicios y datos | Docker, PostgreSQL con `historico` y `geo` cargados, usuario de solo lectura y Jupyter, sin puertos abiertos a Internet | Completada |
 | 5 | Trabajo remoto | Túneles a 5432 y 8888, editor conectado por SSH y cuaderno de la fase 2 ejecutado contra la base de AWS | Pendiente |
 | 6 | Automatización y extras | Script Bash de despliegue y túneles; opcionalmente VPN y publicación en Netlify | Pendiente |
 
@@ -36,7 +36,8 @@ Se hizo desde la consola web de AWS (Learner Lab de AWS Academy, región us-east
 ### Fase 4 · AWS: servicios y datos
 - Instalar Docker, clonar el repositorio (privado, con una *deploy key* de solo lectura) y levantar `compose.aws.yaml` con PostgreSQL (5432) y Jupyter (8888), escuchando solo en local. Es un compose autónomo: no depende de la red del Observatorio.
 - Cargar los datos: volcado selectivo de los esquemas `historico` y `geo` (el backup completo es muy pesado y no hace falta), comprobando que los recuentos coinciden con la base local. Alternativa: dejar la ingesta en directo encendida unos días.
-- Crear el usuario de PostgreSQL con permisos reales de solo lectura (`sql/01_usuario_solo_lectura.sql`) para que el dashboard no use el superusuario.
+- Crear el usuario de PostgreSQL con permisos reales de solo lectura (`sql/02_usuario_solo_lectura_aws.sql`, la versión de AWS del script anterior, sin el esquema `live`) para que el dashboard no use el superusuario. En el servidor, Jupyter se conecta con él: sus credenciales están en el `.env` del servidor (`DASHBOARD_RO_USER`, `DASHBOARD_RO_PASSWORD`).
+- Resultado verificado: los recuentos de filas coinciden con la base local, un `DELETE` con el usuario de solo lectura falla y los puertos 5432 y 8888 solo escuchan en `127.0.0.1`.
 
 ### Fase 5 · Trabajo remoto
 - Túneles cifrados (`ssh -i clave.pem -L ...`) hacia los puertos 5432 y 8888, sin exponerlos a Internet.
@@ -75,6 +76,7 @@ docker compose up -d --build jupyter
 | `notebooks/dashboard_sismico.ipynb` | EDA, limpieza, KPIs, dashboard y exportación |
 | `notebooks/dashboard_sismico_historico.html` | Dashboard exportado con el histórico de 2025 (necesita internet para cargar Plotly desde CDN). La versión `_live` se genera al ejecutar con `ORIGEN = "live"` y no se versiona |
 | `sql/01_usuario_solo_lectura.sql` | Opcional: usuario con permisos solo de lectura |
+| `sql/02_usuario_solo_lectura_aws.sql` | Usuario de solo lectura para el servidor de AWS (esquemas `historico` y `geo`, contraseña por variable de psql) |
 
 ## Origen de los datos
 Se cambia con `ORIGEN` en el notebook:

@@ -27,11 +27,12 @@ services:
     ports:
       - "127.0.0.1:8888:8888"
     environment:
+      # Jupyter usa el usuario de solo lectura, no el administrador de PostgreSQL
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_DB: ${POSTGRES_DB:?definir en .env}
-      POSTGRES_USER: ${POSTGRES_USER:?definir en .env}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?definir en .env}
+      POSTGRES_USER: ${DASHBOARD_RO_USER:?definir en .env}
+      POSTGRES_PASSWORD: ${DASHBOARD_RO_PASSWORD:?definir en .env}
       JUPYTER_TOKEN: ${JUPYTER_TOKEN:?definir en .env}
     volumes:
       - ./notebooks:/home/jovyan/work
