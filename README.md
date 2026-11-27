@@ -15,7 +15,7 @@ Objetivo: analizar los terremotos del Observatorio con Python y un dashboard int
 | 1 | Infraestructura local | Jupyter en Docker conectado a PostgreSQL y usado desde el editor (Cursor) | Completada |
 | 2 | Análisis y dashboard | Cuaderno con extracción, limpieza, KPIs y dashboard Plotly exportable a HTML | Completada |
 | 3 | AWS: instancia y acceso seguro | EC2 creada con grupo de seguridad cerrado (solo SSH desde mi IP), par de claves, huella del servidor verificada y primera conexión SSH | Completada |
-| 4 | AWS: servicios y datos | Docker, PostgreSQL con `historico` y `geo` cargados, usuario de solo lectura y Jupyter, sin puertos abiertos a Internet | Pendiente |
+| 4 | AWS: servicios y datos | Docker, PostgreSQL con `historico` y `geo` cargados, usuario de solo lectura y Jupyter, sin puertos abiertos a Internet | En curso |
 | 5 | Trabajo remoto | Túneles a 5432 y 8888, editor conectado por SSH y cuaderno de la fase 2 ejecutado contra la base de AWS | Pendiente |
 | 6 | Automatización y extras | Script Bash de despliegue y túneles; opcionalmente VPN y publicación en Netlify | Pendiente |
 
@@ -34,7 +34,7 @@ Se hizo desde la consola web de AWS (Learner Lab de AWS Academy, región us-east
 - La IP pública cambia cada vez que se detiene y se arranca la instancia.
 
 ### Fase 4 · AWS: servicios y datos
-- Instalar Docker, clonar el repositorio y levantar el `docker compose` con PostgreSQL (5432) y Jupyter (8888), escuchando solo en local.
+- Instalar Docker, clonar el repositorio (privado, con una *deploy key* de solo lectura) y levantar `compose.aws.yaml` con PostgreSQL (5432) y Jupyter (8888), escuchando solo en local. Es un compose autónomo: no depende de la red del Observatorio.
 - Cargar los datos: volcado selectivo de los esquemas `historico` y `geo` (el backup completo es muy pesado y no hace falta), comprobando que los recuentos coinciden con la base local. Alternativa: dejar la ingesta en directo encendida unos días.
 - Crear el usuario de PostgreSQL con permisos reales de solo lectura (`sql/01_usuario_solo_lectura.sql`) para que el dashboard no use el superusuario.
 
@@ -70,6 +70,7 @@ docker compose up -d --build jupyter
 |---|---|
 | `Dockerfile`, `requirements.txt` | Imagen de Jupyter (fijada por digest) con `psycopg` y `plotly` en versión fija |
 | `compose.yaml` | Servicio `jupyter`, publicado solo en `127.0.0.1:8888`, unido a la red externa del Observatorio |
+| `compose.aws.yaml` | Despliegue autónomo para el servidor de AWS: PostgreSQL 17 con volumen propio y Jupyter, ambos solo en `127.0.0.1`. Uso: `docker compose -f compose.aws.yaml up -d --build` |
 | `notebooks/01_pruebas_conexion.ipynb` | Pruebas de conexión y exploración de esquemas |
 | `notebooks/dashboard_sismico.ipynb` | EDA, limpieza, KPIs, dashboard y exportación |
 | `notebooks/dashboard_sismico_historico.html` | Dashboard exportado con el histórico de 2025 (necesita internet para cargar Plotly desde CDN). La versión `_live` se genera al ejecutar con `ORIGEN = "live"` y no se versiona |

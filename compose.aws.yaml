@@ -1,0 +1,44 @@
+# Despliegue autónomo en el servidor (AWS): PostgreSQL + Jupyter en la misma red.
+# Uso: docker compose -f compose.aws.yaml up -d --build
+# Ambos puertos escuchan solo en 127.0.0.1: se acceden por túnel SSH.
+name: dashboard-sismico-aws
+
+services:
+  postgres:
+    image: postgres:17.11
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?definir en .env}
+      POSTGRES_USER: ${POSTGRES_USER:?definir en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?definir en .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  jupyter:
+    build: .
+    image: dashboard-sismico-jupyter:1.0
+    ports:
+      - "127.0.0.1:8888:8888"
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:?definir en .env}
+      POSTGRES_USER: ${POSTGRES_USER:?definir en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?definir en .env}
+      JUPYTER_TOKEN: ${JUPYTER_TOKEN:?definir en .env}
+    volumes:
+      - ./notebooks:/home/jovyan/work
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
