@@ -14,7 +14,7 @@ Objetivo: analizar los terremotos del Observatorio con Python y un dashboard int
 |---|---|---|---|
 | 1 | Infraestructura local | Jupyter en Docker conectado a PostgreSQL y usado desde el editor (Cursor) | Completada |
 | 2 | Análisis y dashboard | Cuaderno con extracción, limpieza, KPIs y dashboard Plotly exportable a HTML | Completada |
-| 3 | AWS: instancia y acceso seguro | EC2 creada con grupo de seguridad cerrado (solo SSH desde mi IP), par de claves, huella del servidor verificada y primera conexión SSH | Pendiente |
+| 3 | AWS: instancia y acceso seguro | EC2 creada con grupo de seguridad cerrado (solo SSH desde mi IP), par de claves, huella del servidor verificada y primera conexión SSH | Completada |
 | 4 | AWS: servicios y datos | Docker, PostgreSQL con `historico` y `geo` cargados, usuario de solo lectura y Jupyter, sin puertos abiertos a Internet | Pendiente |
 | 5 | Trabajo remoto | Túneles a 5432 y 8888, editor conectado por SSH y cuaderno de la fase 2 ejecutado contra la base de AWS | Pendiente |
 | 6 | Automatización y extras | Script Bash de despliegue y túneles; opcionalmente VPN y publicación en Netlify | Pendiente |
@@ -26,11 +26,12 @@ Jupyter en un contenedor Docker, en la misma red que PostgreSQL, y el editor us�
 `notebooks/dashboard_sismico.ipynb`: SQL con `psycopg` → DataFrame → EDA y limpieza → KPIs → Plotly → HTML. Se trabaja con el histórico de 2025.
 
 ### Fase 3 · AWS: instancia y acceso seguro
-- Crear la EC2 que hace de bastión de red y, después, aloja los servicios.
-- Grupo de seguridad cerrado: solo el puerto 22 (SSH) y solo desde mi IP.
-- Generar un par de claves: la privada se queda en el equipo local y la pública se instala en el servidor.
-- Comprobar la **huella digital** del servidor SSH antes de confiar en él y hacer la primera conexión.
-- Decisión pendiente: bastión en una instancia separada o en la misma máquina que los datos (propuesta: una sola EC2, más simple y barata).
+Se hizo desde la consola web de AWS (Learner Lab de AWS Academy, región us-east-1), sin código.
+- Una sola EC2 hace de bastión de red y aloja los servicios (más simple y barata que dos instancias): `t3.small`, Ubuntu Server 24.04 LTS, disco de 20 GiB gp3.
+- Grupo de seguridad cerrado: solo el puerto 22 (SSH) y solo desde mi IP. Los puertos 5432 y 8888 no se abren.
+- Par de claves RSA creado en la consola: la privada (`.pem`) se queda en el equipo local con permisos restringidos y nunca se sube al repositorio; la pública la instala AWS en el servidor.
+- **Huella digital** del servidor comprobada antes de confiar en él: la ED25519 del registro del sistema de la instancia coincide con la que muestra SSH en la primera conexión.
+- La IP pública cambia cada vez que se detiene y se arranca la instancia.
 
 ### Fase 4 · AWS: servicios y datos
 - Instalar Docker, clonar el repositorio y levantar el `docker compose` con PostgreSQL (5432) y Jupyter (8888), escuchando solo en local.
