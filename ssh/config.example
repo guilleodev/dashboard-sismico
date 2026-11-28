@@ -1,0 +1,27 @@
+# Plantilla para ~/.ssh/config (en Windows: C:\Users\<usuario>\.ssh\config).
+# Sustituir los valores entre < > y NO subir el archivo real ni la clave .pem.
+# La IP pública de la EC2 cambia cada vez que se detiene y se arranca la instancia:
+# hay que actualizar HostName en los dos bloques.
+
+# Acceso normal y editor remoto (VS Code con la extensión Remote - SSH):
+#   ssh observatorio-aws
+Host observatorio-aws
+    HostName <IP_PUBLICA_DE_LA_EC2>
+    User ubuntu
+    IdentityFile <RUTA_A_LA_CLAVE>/observatorio-key.pem
+    IdentitiesOnly yes
+
+# Túneles cifrados a Jupyter y PostgreSQL del servidor, sin abrir puertos a Internet.
+# Se usan puertos locales altos para no chocar con los servicios locales (8888, 5432):
+#   ssh observatorio-tunel      (se queda abierto; no cerrar mientras se usa)
+#   Jupyter:    http://127.0.0.1:18888/?token=<JUPYTER_TOKEN>
+#   PostgreSQL: 127.0.0.1:15432
+Host observatorio-tunel
+    HostName <IP_PUBLICA_DE_LA_EC2>
+    User ubuntu
+    IdentityFile <RUTA_A_LA_CLAVE>/observatorio-key.pem
+    IdentitiesOnly yes
+    RequestTTY no
+    ExitOnForwardFailure yes
+    LocalForward 18888 127.0.0.1:8888
+    LocalForward 15432 127.0.0.1:5432

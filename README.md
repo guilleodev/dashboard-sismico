@@ -16,7 +16,7 @@ Objetivo: analizar los terremotos del Observatorio con Python y un dashboard int
 | 2 | Análisis y dashboard | Cuaderno con extracción, limpieza, KPIs y dashboard Plotly exportable a HTML | Completada |
 | 3 | AWS: instancia y acceso seguro | EC2 creada con grupo de seguridad cerrado (solo SSH desde mi IP), par de claves, huella del servidor verificada y primera conexión SSH | Completada |
 | 4 | AWS: servicios y datos | Docker, PostgreSQL con `historico` y `geo` cargados, usuario de solo lectura y Jupyter, sin puertos abiertos a Internet | Completada |
-| 5 | Trabajo remoto | Túneles a 5432 y 8888, editor conectado por SSH y cuaderno de la fase 2 ejecutado contra la base de AWS | Pendiente |
+| 5 | Trabajo remoto | Túneles a 5432 y 8888, editor conectado por SSH y cuaderno de la fase 2 ejecutado contra la base de AWS | Completada |
 | 6 | Automatización y extras | Script Bash de despliegue y túneles; opcionalmente VPN y publicación en Netlify | Pendiente |
 
 ### Fase 1 · Infraestructura local
@@ -40,9 +40,11 @@ Se hizo desde la consola web de AWS (Learner Lab de AWS Academy, región us-east
 - Resultado verificado: los recuentos de filas coinciden con la base local, un `DELETE` con el usuario de solo lectura falla y los puertos 5432 y 8888 solo escuchan en `127.0.0.1`.
 
 ### Fase 5 · Trabajo remoto
-- Túneles cifrados (`ssh -i clave.pem -L ...`) hacia los puertos 5432 y 8888, sin exponerlos a Internet.
-- Conectar el editor por SSH remoto y acceder al kernel de Jupyter de AWS.
-- Ejecutar `dashboard_sismico.ipynb` contra la base de AWS: es la prueba de que el proyecto funciona de punta a punta.
+- Túneles cifrados (`ssh -i clave.pem -N -L ...`) hacia los puertos 8888 y 5432 del servidor, sin exponerlos a Internet. En el portátil se usan los puertos 18888 y 15432 para no chocar con los servicios locales. La plantilla del acceso está en `ssh/config.example`.
+- Editor conectado por SSH remoto: VS Code con la extensión *Remote - SSH* de Microsoft y un atajo en `~/.ssh/config`. Dentro de esa ventana, el kernel del cuaderno es el Jupyter del contenedor (`http://127.0.0.1:8888` desde el servidor), no el Python del sistema.
+- Ejecutar `dashboard_sismico.ipynb` contra la base de AWS, tanto desde el navegador (por el túnel) como desde VS Code: 18.302 eventos, igual que en local. Es la prueba de que el proyecto funciona de punta a punta.
+- Con 2 GB de RAM, PostgreSQL, Jupyter y VS Code Server no caben a la vez y la extensión remota se caía. Se resolvió añadiendo 2 GB de *swap* en el servidor (`/swapfile`, persistente en `/etc/fstab`).
+- Cada vez que se arranca la instancia cambia la IP pública: hay que actualizar `HostName` en el atajo.
 
 ### Fase 6 · Automatización y extras
 - Script Bash que crea la clave, instala la pública, comprueba la huella, abre los túneles y conecta.
@@ -75,6 +77,7 @@ docker compose up -d --build jupyter
 | `notebooks/01_pruebas_conexion.ipynb` | Pruebas de conexión y exploración de esquemas |
 | `notebooks/dashboard_sismico.ipynb` | EDA, limpieza, KPIs, dashboard y exportación |
 | `notebooks/dashboard_sismico_historico.html` | Dashboard exportado con el histórico de 2025 (necesita internet para cargar Plotly desde CDN). La versión `_live` se genera al ejecutar con `ORIGEN = "live"` y no se versiona |
+| `ssh/config.example` | Plantilla de `~/.ssh/config` con el atajo a la EC2 y los túneles a Jupyter y PostgreSQL (sin IP ni clave reales) |
 | `sql/01_usuario_solo_lectura.sql` | Opcional: usuario con permisos solo de lectura |
 | `sql/02_usuario_solo_lectura_aws.sql` | Usuario de solo lectura para el servidor de AWS (esquemas `historico` y `geo`, contraseña por variable de psql) |
 
