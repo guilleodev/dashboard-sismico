@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0d11">
+<title>Observatorio Sísmico Mundial · Dashboard</title>
+<style>
+:root{
+  --fondo:#0b0d11; --sup0:#101318; --sup1:#151920; --sup2:#1c212a; --sup3:#262c37;
+  --borde:#252b35; --borde2:#363e4b;
+  --texto:#e9ebef; --texto2:#a8adb8; --texto3:#8b93a1;
+  --acento:#22d3ee; --acento-txt:#67e8f9; --acento-fondo:#10343d;
+  --c1:#0e8fa8; --c2:#22d3ee; --c3:#ecfeff;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--fondo);color:var(--texto);font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
+h1,h2,h3,p,ul{margin:0;padding:0}
+ul{list-style:none}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acento-txt);outline-offset:1px;border-radius:5px}
+
+/* Estructura de pantalla completa */
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);grid-template-rows:46px minmax(0,1fr);height:100vh;height:100dvh}
+.barra{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:0 14px;background:var(--sup0);border-bottom:1px solid var(--borde)}
+.marca{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:22px;height:22px;border-radius:6px;background:conic-gradient(from 210deg,var(--c1),var(--c2),var(--c3),var(--c1));flex:none}
+.marca h1{font-size:15px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.marca p{color:var(--texto3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:2px;margin-left:8px;height:100%}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:0 14px;cursor:pointer;color:var(--texto2);font-weight:600}
+.tabs button:hover{color:var(--texto)}
+.tabs button[aria-selected="true"]{color:var(--acento-txt);border-bottom-color:var(--acento)}
+.cuenta{margin-left:auto;display:flex;align-items:center;gap:12px;color:var(--texto2);white-space:nowrap}
+.cuenta strong{color:var(--texto);font-variant-numeric:tabular-nums}
+.btn{border:1px solid var(--borde2);background:var(--sup1);border-radius:7px;padding:4px 10px;cursor:pointer;font-size:12px;color:var(--texto2);touch-action:manipulation}
+.btn:hover{background:var(--sup3);color:var(--texto)}
+.btn[hidden]{display:none}
+
+/* Panel de filtros */
+.rail{background:var(--sup0);border-right:1px solid var(--borde);padding:12px 10px;display:flex;flex-direction:column;gap:14px;overflow:auto;min-height:0}
+.rail h3{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--texto3);font-weight:700;margin:0 4px 5px}
+.rail .crece{display:flex;flex-direction:column;min-height:120px;flex:1 1 auto}
+.rail .crece ul{overflow:auto;flex:1 1 auto;min-height:0}
+.it{display:grid;grid-template-columns:15px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;
+  padding:4px 7px;border:0;border-radius:6px;cursor:pointer;
+  background:linear-gradient(90deg,rgba(34,211,238,.13) var(--w,0%),transparent var(--w,0%));touch-action:manipulation}
+.it:hover{background:linear-gradient(90deg,rgba(34,211,238,.2) var(--w,0%),var(--sup2) var(--w,0%))}
+.it .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it .n{color:var(--texto3);font-size:11.5px;font-variant-numeric:tabular-nums}
+.it[aria-checked="true"] .tx{color:var(--acento-txt);font-weight:600}
+.cb{width:14px;height:14px;border:1.5px solid var(--borde2);border-radius:3px;display:grid;place-items:center}
+.it[role="radio"] .cb{border-radius:50%}
+.it[aria-checked="true"] .cb{border-color:var(--pt,var(--acento));background:var(--pt,var(--acento))}
+.it[aria-checked="true"] .cb::after{content:"";width:5px;height:5px;border-radius:50%;background:#04121f}
+.it[role="checkbox"][aria-checked="true"] .cb::after{width:4px;height:7px;border-radius:0;background:none;border:solid #04121f;border-width:0 2px 2px 0;transform:rotate(40deg) translate(-1px,-1px)}
+.buscar{width:100%;background:var(--sup2);border:1px solid var(--borde2);border-radius:7px;padding:5px 9px;margin-bottom:5px}
+.meses{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.meses button{border:1px solid var(--borde2);background:rgba(34,211,238,var(--a,.04));border-radius:6px;padding:4px 0;cursor:pointer;font-size:11.5px;color:var(--texto2);touch-action:manipulation}
+.meses button:hover{border-color:var(--acento)}
+.meses button[aria-pressed="true"]{background:var(--acento);border-color:var(--acento);color:#04121f;font-weight:700}
+.periodo{display:none;margin:6px 2px 0;width:calc(100% - 4px);justify-content:space-between}
+.periodo.on{display:flex}
+
+/* Lienzo */
+.lienzo{padding:8px;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}
+.pag{display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0}
+.pag[hidden]{display:none}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;flex:none}
+.panel{background:var(--sup1);border:1px solid var(--borde);border-radius:8px;padding:9px 11px;display:flex;flex-direction:column;min-width:0;min-height:0}
+.panel>header{display:flex;align-items:baseline;gap:8px;margin-bottom:4px;flex:none;min-width:0}
+.panel h2{font-size:12px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.panel .det{color:var(--texto3);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel .acc{margin-left:auto;display:flex;gap:4px;flex:none}
+.graf{flex:1 1 auto;min-height:0;min-width:0;position:relative;overflow:hidden}
+.kpi{padding:8px 12px;border-left:3px solid var(--c1);gap:0;justify-content:center}
+.kpi .t{color:var(--texto2);font-size:11px;font-weight:600;letter-spacing:.02em}
+.kpi .vr{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0}
+.kpi .v{font-size:25px;line-height:1.15;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi .v small{font-size:12px;color:var(--texto2);font-weight:500;margin-left:3px}
+.kpi .d{font-size:11px;color:var(--texto2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.kpi .d i{font-style:normal;color:var(--acento-txt);margin-right:2px}
+.kpi .s{color:var(--texto3);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi svg{display:block;margin-top:2px}
+.kpi:nth-child(2){border-left-color:var(--c2)}
+.kpi:nth-child(3){border-left-color:var(--c3)}
+.kpi:nth-child(4){border-left-color:#60a5fa}
+.kpi:nth-child(5){border-left-color:#a78bfa}
+.kpi:nth-child(6){border-left-color:#34d399}
+.narra{flex:none;flex-direction:row;align-items:center;gap:10px;padding:6px 12px;border-left:3px solid var(--acento)}
+.narra .ic{color:var(--acento-txt);font-size:14px;flex:none}
+.narra p{font-size:12px;line-height:1.35;color:var(--texto2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.narra p b{color:var(--texto);font-weight:600}
+.g2{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;flex:1 1 0;min-height:0}
+.g2>.panel{min-height:0}
+.m6{grid-column:span 6}.m3{grid-column:span 3}
+.seg{display:flex;gap:2px;background:var(--sup2);padding:2px;border-radius:7px}
+.seg button{border:0;background:none;padding:2px 9px;border-radius:5px;cursor:pointer;font-size:11.5px;color:var(--texto2)}
+.seg button[aria-pressed="true"]{background:var(--acento-fondo);color:var(--acento-txt);font-weight:600}
+.leyenda{display:flex;align-items:center;gap:6px;color:var(--texto3);font-size:11px;margin-bottom:2px;flex:none}
+.grad{width:90px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c1),var(--c2) 50%,var(--c3))}
+.vacio{display:flex;align-items:center;justify-content:center;height:100%;color:var(--texto3);text-align:center}
+
+/* Mapa */
+#g-mapa{background:#07090c;border-radius:6px;cursor:grab;touch-action:none}
+#g-mapa.arr{cursor:grabbing}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:3px}
+.zoom button{width:26px;height:26px;border:1px solid var(--borde2);background:rgba(21,25,32,.9);border-radius:6px;cursor:pointer;font-size:14px;line-height:1;color:var(--texto2)}
+.zoom button:hover{background:var(--sup3);color:var(--texto)}
+#tip{position:absolute;pointer-events:none;background:rgba(28,33,42,.96);border:1px solid var(--borde2);border-radius:7px;padding:6px 9px;font-size:11.5px;line-height:1.35;max-width:260px;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#tip b{color:var(--acento-txt)}
+#sel{position:absolute;left:8px;top:8px;background:rgba(21,25,32,.94);border:1px solid var(--acento);border-radius:9px;padding:8px 28px 8px 10px;max-width:250px;font-size:11.5px;line-height:1.35;z-index:4}
+#sel b{font-size:13px}
+#sel .x{position:absolute;right:5px;top:4px;border:0;background:none;color:var(--texto2);cursor:pointer;font-size:13px}
+#sel[hidden],#tip[hidden]{display:none}
+.nota-mapa{position:absolute;left:8px;bottom:6px;color:var(--texto3);font-size:11px}
+.reprod{display:flex;align-items:center;gap:8px;margin-top:6px;flex:none}
+.reprod .btn{padding:3px 10px;min-width:34px}
+.reprod input[type=range]{flex:1 1 auto;min-width:60px;accent-color:var(--acento)}
+.reprod select{background:var(--sup2);border:1px solid var(--borde2);border-radius:6px;padding:2px 4px;font-size:11.5px}
+.reprod .tc{color:var(--texto2);font-size:11.5px;min-width:150px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cursor{position:absolute;width:0;border-left:2px solid #fbbf24;pointer-events:none;z-index:3;box-shadow:0 0 8px rgba(251,191,36,.6)}
+
+/* Mayores */
+.mayores{overflow:auto;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:2px}
+.mayores button{width:100%;text-align:left;display:grid;grid-template-columns:34px 1fr;gap:9px;align-items:center;padding:4px 6px;border:1px solid transparent;border-radius:7px;background:none;cursor:pointer}
+.mayores button:hover{background:var(--sup2)}
+.mayores button[aria-pressed="true"]{background:var(--acento-fondo);border-color:var(--acento)}
+.mag{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12.5px;color:#04121f;font-variant-numeric:tabular-nums}
+.mayores .l1{font-weight:600;line-height:1.2;font-size:12px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mayores .l2{color:var(--texto3);font-size:11px;margin-top:1px}
+
+/* Tabla */
+.tabla-barra{display:flex;gap:10px;align-items:center;margin-bottom:8px;flex:none}
+.tabla-barra .buscar{max-width:320px;margin:0}
+.scroll{overflow:auto;flex:1 1 auto;min-height:0;border:1px solid var(--borde);border-radius:7px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:7px 12px;text-align:left;white-space:nowrap}
+td.lugar{white-space:normal;min-width:260px}
+th{position:sticky;top:0;background:var(--sup2);color:var(--texto2);font-weight:600;font-size:11.5px;cursor:pointer;user-select:none}
+th[aria-sort]{color:var(--acento-txt)}
+tbody tr{border-top:1px solid var(--borde)}
+tbody tr:hover{background:var(--sup2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.pie-tabla{display:flex;justify-content:center;gap:10px;padding-top:8px;align-items:center;flex:none}
+.notas{color:var(--texto3);font-size:11px;margin-top:8px;flex:none}
+
+/* Pantallas pequeñas o bajas: la página se desplaza y todo se apila */
+@media (max-width:1100px),(max-height:640px){
+  html,body{height:auto}
+  body{overflow:auto}
+  .app{display:block;height:auto}
+  .barra{position:sticky;top:0;z-index:30;flex-wrap:wrap;padding:8px 12px;height:auto}
+  .marca p{display:none}
+  .rail{border-right:0;border-bottom:1px solid var(--borde);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;overflow:visible}
+  .rail .crece{grid-column:1/-1}
+  .rail .crece ul{max-height:190px}
+  .lienzo{display:block}
+  .pag{display:flex;gap:8px}
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g2{display:flex;flex-direction:column;flex:none}
+  .g2>.panel{height:320px}
+  .g2>.panel.mapa-p{height:400px}
+  .m6,.m3{grid-column:auto}
+  .panel.tabla{height:70vh}
+}
+@media (max-width:720px){
+  .rail{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g2>.panel{height:300px}
+  .g2>.panel.mapa-p{height:380px}
+  .barra{gap:10px}
+  .cuenta{margin-left:0;width:100%;justify-content:space-between}
+  .reprod .tc{min-width:0;font-size:11px}
+  .reprod select{display:none}
+}
+@media (min-width:1101px) and (max-height:780px){
+  .narra p{-webkit-line-clamp:1}
+  .narra{padding-block:4px}
+}
+/* Animaciones continuas: dan sensación de panel en funcionamiento */
+.logo{animation:giro 14s linear infinite}
+@keyframes giro{to{transform:rotate(360deg)}}
+.barra{position:relative}
+.barra::after{content:"";position:absolute;left:0;bottom:-1px;height:1px;width:22%;background:linear-gradient(90deg,transparent,var(--acento),transparent);animation:barrido 7s ease-in-out infinite}
+@keyframes barrido{0%{left:-22%}100%{left:100%}}
+.vivo{display:flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.06em;color:var(--texto2);white-space:nowrap}
+.vivo .pt{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:latido 1.8s ease-out infinite}
+@keyframes latido{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}70%,100%{box-shadow:0 0 0 8px rgba(52,211,153,0)}}
+.vivo b{color:var(--texto);font-weight:600;font-variant-numeric:tabular-nums}
+#sismo{display:block;width:120px;height:24px;flex:none}
+.narra .ic{animation:respira 3.2s ease-in-out infinite}
+@keyframes respira{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
+.kpi .v.tick{animation:tick .7s ease-out}
+@keyframes tick{0%{color:var(--acento-txt);text-shadow:0 0 14px rgba(34,211,238,.8)}100%{color:inherit;text-shadow:none}}
+.panel{animation:entra .55s ease-out both}
+.kpis>.panel:nth-child(2){animation-delay:.05s}.kpis>.panel:nth-child(3){animation-delay:.1s}.kpis>.panel:nth-child(4){animation-delay:.15s}.kpis>.panel:nth-child(5){animation-delay:.2s}.kpis>.panel:nth-child(6){animation-delay:.25s}
+.g2>.panel:nth-child(2){animation-delay:.1s}.g2>.panel:nth-child(3){animation-delay:.2s}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#cv2{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.kpi::before{content:"";position:absolute;inset:0;border-radius:8px;pointer-events:none;background:linear-gradient(100deg,transparent 40%,rgba(34,211,238,.07) 50%,transparent 60%);background-size:250% 100%;animation:brillo 9s linear infinite}
+.kpi{position:relative}
+@keyframes brillo{0%{background-position:150% 0}100%{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media (max-width:720px){#sismo{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="barra">
+    <div class="marca"><span class="logo" aria-hidden="true"></span><div><h1>Observatorio Sísmico Mundial</h1><p id="sub"></p></div></div>
+    <div class="tabs" role="tablist" aria-label="Páginas">
+      <button role="tab" id="t-res" aria-selected="true" aria-controls="pg-res" type="button">Resumen</button>
+      <button role="tab" id="t-eve" aria-selected="false" aria-controls="pg-eve" type="button">Eventos</button>
+    </div>
+    <div class="vivo" aria-hidden="true"><span class="pt"></span><span>UTC <b id="reloj">--:--:--</b></span><canvas id="sismo" width="240" height="48"></canvas></div>
+    <div class="cuenta" aria-live="polite"><span><strong id="n-vis"></strong> de <strong id="n-tot"></strong> eventos</span>
+      <button class="btn" id="reset" type="button">Restablecer filtros</button></div>
+  </div>
+
+  <aside class="rail" aria-label="Filtros">
+    <section><h3 id="h-mag">Magnitud mínima</h3><ul id="s-mag" role="radiogroup" aria-labelledby="h-mag"></ul></section>
+    <section><h3 id="h-prof">Profundidad</h3><ul id="s-prof" role="group" aria-labelledby="h-prof"></ul></section>
+    <section><h3>Mes</h3><div class="meses" id="s-mes"></div>
+      <button class="btn periodo" id="s-periodo" type="button" title="Quitar el filtro de periodo"></button></section>
+    <section class="crece"><h3 id="h-pais">País</h3>
+      <input class="buscar" id="s-busca" type="search" placeholder="Buscar país…" aria-label="Buscar país" autocomplete="off" spellcheck="false">
+      <ul id="s-pais" role="radiogroup" aria-labelledby="h-pais"></ul></section>
+  </aside>
+
+  <main class="lienzo">
+    <div class="pag" id="pg-res" role="tabpanel" aria-labelledby="t-res">
+      <div class="kpis">
+        <section class="panel kpi" aria-label="Eventos"><span class="t">Eventos</span><div class="vr"><span class="v" id="k1"></span><span class="d" id="k1d"></span></div><span class="s" id="k1s"></span><svg id="spark" width="100%" height="14" role="img" aria-label="Eventos por mes"></svg></section>
+        <section class="panel kpi" aria-label="Magnitud máxima"><span class="t">Magnitud máxima</span><div class="vr"><span class="v" id="k2"></span><span class="d" id="k2d"></span></div><span class="s" id="k2s"></span></section>
+        <section class="panel kpi" aria-label="Eventos de magnitud 5 o más"><span class="t">Eventos de M ≥ 5</span><div class="vr"><span class="v" id="k3"></span><span class="d" id="k3d"></span></div><span class="s" id="k3s"></span></section>
+        <section class="panel kpi" aria-label="Magnitud media"><span class="t">Magnitud media</span><div class="vr"><span class="v" id="k4"></span><span class="d" id="k4d"></span></div><span class="s" id="k4s"></span></section>
+        <section class="panel kpi" aria-label="Profundidad media"><span class="t">Profundidad media</span><div class="vr"><span class="v" id="k5"></span><span class="d" id="k5d"></span></div><span class="s" id="k5s"></span></section>
+        <section class="panel kpi" aria-label="Países"><span class="t">Países con eventos</span><div class="vr"><span class="v" id="k6"></span><span class="d" id="k6d"></span></div><span class="s" id="k6s"></span></section>
+      </div>
+      <section class="panel narra" aria-label="Resumen automático" aria-live="polite"><span class="ic" aria-hidden="true">◈</span><p id="narra"></p></section>
+      <div class="g2" style="flex-grow:1.55">
+        <section class="panel m6 mapa-p"><header><h2>Mapa</h2><p class="det">tamaño y color = magnitud</p>
+          <div class="acc"><div class="seg" id="f-vista"></div></div></header>
+          <div class="leyenda" aria-hidden="true"><span id="lg-min"></span><span class="grad"></span><span id="lg-max"></span></div>
+          <div class="graf" id="g-mapa">
+            <canvas id="cv" role="img" aria-label="Mapa de los terremotos filtrados. Los mismos datos están en la lista de mayores terremotos y en la página Eventos."></canvas><canvas id="cv2" aria-hidden="true"></canvas>
+            <div class="zoom"><button type="button" id="z-in" aria-label="Acercar">+</button><button type="button" id="z-out" aria-label="Alejar">−</button><button type="button" id="z-rst" aria-label="Restablecer la vista" title="Restablecer la vista">⟲</button></div>
+            <div id="sel" hidden></div><div id="tip" hidden></div><div class="nota-mapa" id="nota-mapa"></div>
+          </div>
+          <div class="reprod">
+            <button class="btn" id="b-play" type="button" aria-label="Reproducir el periodo">▶</button>
+            <input type="range" id="r-cur" min="0" max="1" step="0.01" value="0" aria-label="Posición de la reproducción">
+            <select id="r-vel" aria-label="Velocidad"><option value="1">×1</option><option value="2">×2</option><option value="4">×4</option></select>
+            <span class="tc" id="t-cur">Reproduce el periodo en el mapa</span>
+            <button class="btn" id="b-todo" type="button" hidden>Mostrar todo</button>
+          </div></section>
+        <section class="panel m3"><header><h2>Países</h2><p class="det" id="d-pais"></p></header>
+          <div class="graf" id="g-pais" role="img" aria-label="Ranking de países"></div></section>
+        <section class="panel m3"><header><h2>Mayores terremotos</h2></header>
+          <div class="mayores" id="mayores"></div></section>
+      </div>
+      <div class="g2">
+        <section class="panel m6"><header><h2>Actividad diaria</h2><p class="det">arrastra para filtrar un periodo</p></header>
+          <div class="graf" id="g-linea" role="img" aria-label="Eventos por día"></div></section>
+        <section class="panel m3"><header><h2>Frecuencia–magnitud</h2><p class="det">Gutenberg–Richter</p></header>
+          <div class="graf" id="g-gr" role="img" aria-label="Relación frecuencia magnitud"></div></section>
+        <section class="panel m3"><header><h2>Magnitud y profundidad</h2></header>
+          <div class="graf" id="g-disp" role="img" aria-label="Dispersión de magnitud y profundidad"></div></section>
+      </div>
+    </div>
+
+    <div class="pag" id="pg-eve" role="tabpanel" aria-labelledby="t-eve" hidden>
+      <section class="panel tabla" style="flex:1 1 auto" aria-label="Tabla de eventos">
+        <header><h2>Eventos</h2><p class="det" id="d-tabla"></p></header>
+        <div class="tabla-barra"><input type="search" class="buscar" id="busca" placeholder="Buscar lugar o país…" aria-label="Buscar por lugar o país" autocomplete="off" spellcheck="false"><span class="det" id="n-filas"></span></div>
+        <div class="scroll"><table>
+          <thead><tr id="cab-tabla"></tr></thead><tbody id="filas"></tbody></table></div>
+        <div class="pie-tabla"><button class="btn" id="mas" type="button">Mostrar más</button></div>
+        <p class="notas" id="pie"></p>
+        <p class="notas">Catálogo no completo por debajo de cierta magnitud · solo una parte de los eventos tiene país (los del mar no) · tipos de magnitud (mb, mww, ml…) no estrictamente comparables · el valor b usa solo M ≥ 4,5 y es orientativo · «réplicas» es una estimación por cercanía en el tiempo y el espacio · fechas en UTC · el HTML es una instantánea de los datos.</p>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script id="datos" type="application/json">__DATOS__</script>
+<script>
+(() => {
+'use strict';
+const D = JSON.parse(document.getElementById('datos').textContent);
+const N = D.mag.length, DIA = 86400, MS = DIA * 1000, TAU = Math.PI * 2, DEG = Math.PI / 180;
+const $ = s => document.querySelector(s);
+const miles = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const dec = (x, d = 1) => x.toFixed(d).replace('.', ',');
+const pct = p => (p > 0 && p < 0.1) ? '< 0,1 %' : dec(p) + ' %';
+const dd = n => String(n).padStart(2, '0');
+const fecha = t => { const d = new Date(t * 1000); return `${dd(d.getUTCDate())}/${dd(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`; };
+const fechaDia = d => fecha(d * DIA);
+const claseProf = i => D.dep[i] < 70 ? 0 : D.dep[i] < 300 ? 1 : 2;
+const claseMag = m => m < 5 ? 0 : m < 6 ? 1 : 2;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const COL = { texto: '#e9ebef', texto2: '#a8adb8', texto3: '#8b93a1', rej: '#20252e', borde: '#252b35', c1: '#0e8fa8', c2: '#22d3ee', c3: '#ecfeff', sup: '#151920' };
+const FUENTE = 'system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+const PROF = [{ n: 'Superficial', r: '< 70 km', c: '#22d3ee' }, { n: 'Intermedia', r: '70 – 300 km', c: '#60a5fa' }, { n: 'Profunda', r: '≥ 300 km', c: '#a78bfa' }];
+const MAGS = [{ v: -99, t: 'Todas' }, { v: 5, t: '≥ 5' }, { v: 6, t: '≥ 6' }, { v: 7, t: '≥ 7' }];
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const CFG = { responsive: true, displaylogo: false, displayModeBar: false, scrollZoom: true };
+const reducido = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// ---------- color y tamaño por magnitud (precalculados una vez) ----------
+const magLo = D.meta.magMin, magHi = Math.min(D.meta.magMax, 7);
+function mezcla(a, b, t) { const p = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)); const x = p(a), y = p(b); return '#' + x.map((v, k) => Math.round(v + (y[k] - v) * t).toString(16).padStart(2, '0')).join(''); }
+const colorT = t => t < .5 ? mezcla(COL.c1, COL.c2, t * 2) : mezcla(COL.c2, COL.c3, (t - .5) * 2);
+const colorMag = m => colorT(Math.max(0, Math.min(1, (m - magLo) / (magHi - magLo || 1))));
+const NB = 16, COLORES = Array.from({ length: NB }, (_, b) => colorT(b / (NB - 1)));
+const LAM = new Float32Array(N), SP = new Float32Array(N), CP = new Float32Array(N), XF = new Float32Array(N), YN = new Float32Array(N);
+const CI = new Uint8Array(N), RAD = new Float32Array(N), DAY = new Int32Array(N);
+for (let i = 0; i < N; i++) {
+  const l = D.lon[i] * DEG, p = D.lat[i] * DEG, p2 = p * p, p4 = p2 * p2;
+  LAM[i] = l; SP[i] = Math.sin(p); CP[i] = Math.cos(p);
+  XF[i] = 0.8707 - 0.131979 * p2 + p4 * (-0.013791 + p4 * (0.003971 * p2 - 0.001529 * p4));   // proyección Natural Earth
+  YN[i] = p * (1.007226 + p2 * (0.015085 + p4 * (-0.044475 + 0.028874 * p2 - 0.005916 * p4)));
+  CI[i] = Math.min(NB - 1, Math.floor(Math.max(0, Math.min(1, (D.mag[i] - magLo) / (magHi - magLo || 1))) * NB));
+  RAD[i] = 1.35 + (Math.max(D.mag[i], 3.5) - 3.5) * 1.2;
+  DAY[i] = Math.floor(D.t[i] / DIA);
+}
+let dMin = Infinity, dMax = -Infinity; for (let i = 0; i < N; i++) { if (DAY[i] < dMin) dMin = DAY[i]; if (DAY[i] > dMax) dMax = DAY[i]; }
+
+// ---------- estado y filtros ----------
+const F = { magMin: -99, prof: [true, true, true], pais: -1, d0: null, d1: null, busca: '', buscaPais: '', sel: null,
+  vista: '2d', pag: 'res', orden: { col: 'mag', dir: -1 }, filas: 40 };
+function pasa(i, ign) {
+  if (ign !== 'mag' && D.mag[i] < F.magMin) return false;
+  if (ign !== 'prof' && !F.prof[claseProf(i)]) return false;
+  if (ign !== 'pais' && F.pais >= 0 && D.pais[i] !== F.pais) return false;
+  if (ign !== 'fecha' && F.d0 !== null) { const d = DAY[i]; if (d < F.d0 || d > F.d1) return false; }
+  return true;
+}
+const filtrar = ign => { const r = []; for (let i = 0; i < N; i++) if (pasa(i, ign)) r.push(i); return r; };
+const TODOS = Array.from({ length: N }, (_, i) => i);
+const mediana = a => { if (!a.length) return NaN; const s = Float64Array.from(a).sort(); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const media = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN;
+const lugarCorto = (t, max = 34) => { if (!t) return 'ubicación desconocida'; const c = String(t).split(' of ').pop(); return c.length <= max ? c : c.slice(0, max - 1) + '…'; };
+
+// ---------- cabecera ----------
+$('#sub').textContent = `${D.meta.etiqueta} · ${D.meta.periodo} · ${D.meta.fuente}`;
+$('#pie').textContent = `${D.meta.fuente} · ${miles(N)} eventos · datos generados el ${D.meta.generado}.`;
+$('#n-tot').textContent = miles(N);
+$('#lg-min').textContent = dec(magLo); $('#lg-max').textContent = dec(magHi) + (D.meta.magMax > 7 ? '+' : '');
+
+// ---------- filtros laterales ----------
+function fila(rol, activo, texto, n, max, attr, color) {
+  const w = max ? Math.round(100 * n / max) : 0;
+  return `<li><button type="button" class="it" role="${rol}" aria-checked="${activo}" ${attr} style="--w:${w}%${color ? ';--pt:' + color : ''}"><span class="cb"></span><span class="tx" title="${esc(texto)}">${esc(texto)}</span><span class="n">${miles(n)}</span></button></li>`;
+}
+const mesClave = t => { const d = new Date(t * 1000); return d.getUTCFullYear() * 12 + d.getUTCMonth(); };
+let mesesDatos = null;
+function pintaControles() {
+  const cMag = MAGS.map(m => { let c = 0; for (let i = 0; i < N; i++) if (D.mag[i] >= m.v && pasa(i, 'mag')) c++; return c; });
+  $('#s-mag').innerHTML = MAGS.map((m, k) => fila('radio', F.magMin === m.v, m.t, cMag[k], cMag[0], `data-v="${m.v}"`)).join('');
+  const cProf = [0, 0, 0]; for (let i = 0; i < N; i++) if (pasa(i, 'prof')) cProf[claseProf(i)]++;
+  const maxP = Math.max(...cProf, 1);
+  $('#s-prof').innerHTML = PROF.map((p, k) => fila('checkbox', F.prof[k], `${p.n} · ${p.r}`, cProf[k], maxP, `data-k="${k}"`, p.c)).join('');
+  if (!mesesDatos) { let a = Infinity, b = -Infinity; for (let i = 0; i < N; i++) { const k = mesClave(D.t[i]); if (k < a) a = k; if (k > b) b = k; } mesesDatos = []; for (let k = Math.max(a, b - 11); k <= b; k++) mesesDatos.push(k); }
+  const cMes = new Map(); for (let i = 0; i < N; i++) if (pasa(i, 'fecha')) { const k = mesClave(D.t[i]); cMes.set(k, (cMes.get(k) || 0) + 1); }
+  const maxM = Math.max(...mesesDatos.map(k => cMes.get(k) || 0), 1), varios = Math.floor(mesesDatos[0] / 12) !== Math.floor(mesesDatos[mesesDatos.length - 1] / 12);
+  $('#s-mes').innerHTML = mesesDatos.map(k => {
+    const y = Math.floor(k / 12), m = k % 12, d0 = Math.floor(Date.UTC(y, m, 1) / MS), d1 = Math.floor(Date.UTC(y, m + 1, 1) / MS) - 1, c = cMes.get(k) || 0;
+    return `<button type="button" data-d0="${d0}" data-d1="${d1}" aria-pressed="${F.d0 === d0 && F.d1 === d1}" style="--a:${(.06 + .34 * c / maxM).toFixed(2)}" title="${MESES[m]} ${y}: ${miles(c)} eventos">${MESES[m]}${varios ? ' ' + String(y).slice(2) : ''}</button>`;
+  }).join('');
+  const per = $('#s-periodo'); if (F.d0 !== null) { per.classList.add('on'); per.innerHTML = `<span>${fechaDia(F.d0)} – ${fechaDia(F.d1)}</span><span>✕</span>`; } else per.classList.remove('on');
+  const cp = new Map(); for (let i = 0; i < N; i++) if (D.pais[i] >= 0 && pasa(i, 'pais')) cp.set(D.pais[i], (cp.get(D.pais[i]) || 0) + 1);
+  let lista = [...cp.entries()].sort((a, b) => b[1] - a[1]);
+  if (F.pais >= 0 && !cp.has(F.pais)) lista.unshift([F.pais, 0]);
+  const q = F.buscaPais; if (q) lista = lista.filter(([p]) => D.paises[p].toLowerCase().includes(q));
+  const maxC = lista.length ? Math.max(...lista.map(x => x[1]), 1) : 1;
+  $('#s-pais').innerHTML = lista.map(([p, n]) => fila('radio', F.pais === p, D.paises[p], n, maxC, `data-p="${p}"`)).join('') || '<li class="det" style="padding:6px">Sin países</li>';
+  $('#f-vista').innerHTML = `<button type="button" data-v="2d" aria-pressed="${F.vista === '2d'}">Plano</button><button type="button" data-v="3d" aria-pressed="${F.vista === '3d'}">Globo</button>`;
+}
+$('#s-mag').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; F.magMin = +b.dataset.v; F.filas = 40; actualiza(); });
+$('#s-prof').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = +b.dataset.k; F.prof[k] = !F.prof[k]; if (!F.prof.some(Boolean)) F.prof = [true, true, true]; F.filas = 40; actualiza(); });
+$('#s-mes').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const a = +b.dataset.d0, z = +b.dataset.d1; if (F.d0 === a && F.d1 === z) F.d0 = F.d1 = null; else { F.d0 = a; F.d1 = z; } F.filas = 40; actualiza(); });
+$('#s-pais').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const p = +b.dataset.p; F.pais = F.pais === p ? -1 : p; F.filas = 40; actualiza(); });
+$('#s-busca').addEventListener('input', e => { F.buscaPais = e.target.value.trim().toLowerCase(); pintaControles(); });
+$('#s-periodo').addEventListener('click', () => { F.d0 = F.d1 = null; actualiza(); });
+$('#f-vista').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; F.vista = b.dataset.v; pintaControles(); Mapa.vista(); });
+$('#reset').addEventListener('click', () => { Object.assign(F, { magMin: -99, prof: [true, true, true], pais: -1, d0: null, d1: null, busca: '', buscaPais: '', sel: null, filas: 40 }); $('#busca').value = ''; $('#s-busca').value = ''; Rep.fin(); actualiza(); });
+$('#busca').addEventListener('input', e => { F.busca = e.target.value.trim().toLowerCase(); F.filas = 40; renderTabla(filtrar()); });
+$('#mas').addEventListener('click', () => { F.filas += 40; renderTabla(filtrar()); });
+function pagina(p) {
+  F.pag = p; $('#pg-res').hidden = p !== 'res'; $('#pg-eve').hidden = p !== 'eve';
+  $('#t-res').setAttribute('aria-selected', p === 'res'); $('#t-eve').setAttribute('aria-selected', p === 'eve'); if (p !== 'res') Rep.pausa(); actualiza();
+}
+$('#t-res').addEventListener('click', () => pagina('res')); $('#t-eve').addEventListener('click', () => pagina('eve'));
+
+// ---------- estadísticas, KPI y resumen automático ----------
+function estad(idx) {
+  const n = idx.length, o = { n }; if (!n) return o;
+  let im = idx[0], g5 = 0, sm = 0, sp = 0, sin = 0; const ps = new Map(), prof = [0, 0, 0];
+  for (const i of idx) { if (D.mag[i] > D.mag[im]) im = i; if (D.mag[i] >= 5) g5++; sm += D.mag[i]; sp += D.dep[i]; prof[claseProf(i)]++; if (D.pais[i] >= 0) ps.set(D.pais[i], (ps.get(D.pais[i]) || 0) + 1); else sin++; }
+  return Object.assign(o, { im, max: D.mag[im], g5, g5p: 100 * g5 / n, mmed: sm / n, pmed: sp / n, paises: ps.size, ps, sinp: 100 * sin / n, prof, con: n - sin });
+}
+const TOT = estad(TODOS);
+const flecha = (v, ref, dig, ud = '') => { const d = v - ref; if (Math.abs(d) < Math.pow(10, -dig) / 2) return ''; return `<i>${d > 0 ? '▲' : '▼'}</i>${d > 0 ? '+' : '−'}${dec(Math.abs(d), dig)}${ud}`; };
+function renderKPI(idx, ctx) {
+  const e = estad(idx), filtrado = idx.length !== N;
+  $('#k1').textContent = miles(e.n); $('#k1d').innerHTML = ''; $('#k1s').textContent = filtrado ? `${pct(100 * e.n / N)} del total` : 'catálogo completo';
+  if (!e.n) { for (const k of ['k2', 'k3', 'k4', 'k5', 'k6']) { $('#' + k).textContent = '–'; $('#' + k + 'd').innerHTML = ''; $('#' + k + 's').textContent = 'sin eventos'; } drawSpark(ctx); return; }
+  $('#k2').textContent = dec(e.max); $('#k2d').textContent = filtrado && e.max !== TOT.max ? `total ${dec(TOT.max)}` : '';
+  $('#k2s').textContent = `${D.lugar[e.im] || 'sin descripción'} · ${fecha(D.t[e.im])}`; $('#k2s').title = $('#k2s').textContent;
+  $('#k3').textContent = miles(e.g5); $('#k3d').innerHTML = filtrado ? flecha(e.g5p, TOT.g5p, 1, ' pts') : ''; $('#k3s').textContent = `${pct(e.g5p)} de los eventos`;
+  $('#k4').textContent = dec(e.mmed, 2); $('#k4d').innerHTML = filtrado ? flecha(e.mmed, TOT.mmed, 2) : ''; $('#k4s').textContent = `mediana ${dec(mediana(idx.map(i => D.mag[i])), 1)}`;
+  $('#k5').innerHTML = `${dec(e.pmed)}<small>km</small>`; $('#k5d').innerHTML = filtrado ? flecha(e.pmed, TOT.pmed, 1, ' km') : ''; $('#k5s').textContent = `mediana ${dec(mediana(idx.map(i => D.dep[i])))} km`;
+  $('#k6').textContent = miles(e.paises); $('#k6d').textContent = filtrado && e.paises !== TOT.paises ? `de ${TOT.paises}` : ''; $('#k6s').textContent = `${pct(e.sinp)} de eventos sin país`;
+  ['k3', 'k4', 'k5'].forEach(k => { $('#' + k + 'd').title = filtrado ? 'variación frente al conjunto de todos los eventos' : ''; });
+  drawSpark(ctx);
+}
+function drawSpark(idx) {
+  const svg = $('#spark'); if (!idx.length) { svg.innerHTML = ''; return; }
+  const c = new Map(); for (const i of idx) { const k = mesClave(D.t[i]); c.set(k, (c.get(k) || 0) + 1); }
+  const ks = [...c.keys()].sort((a, b) => a - b), vals = []; for (let k = ks[0]; k <= ks[ks.length - 1]; k++) vals.push(c.get(k) || 0);
+  const w = 100, h = 14, mx = Math.max(...vals), bw = w / vals.length;
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.setAttribute('preserveAspectRatio', 'none');
+  svg.innerHTML = vals.map((v, j) => { const alto = Math.max(1.2, h * v / mx); return `<rect x="${(j * bw + bw * .12).toFixed(2)}" y="${(h - alto).toFixed(2)}" width="${(bw * .76).toFixed(2)}" height="${alto.toFixed(2)}" rx=".8" fill="${COL.c2}" opacity=".85"/>`; }).join('');
+}
+function distKm(i, j) { const c = SP[i] * SP[j] + CP[i] * CP[j] * Math.cos(LAM[i] - LAM[j]); return 6371 * Math.acos(Math.max(-1, Math.min(1, c))); }
+function renderResumen(idx) {
+  const e = estad(idx), el = $('#narra');
+  if (!e.n) { el.textContent = 'Ningún evento cumple los filtros actuales.'; return; }
+  let d0 = Infinity, d1 = -Infinity; for (const i of idx) { if (DAY[i] < d0) d0 = DAY[i]; if (DAY[i] > d1) d1 = DAY[i]; }
+  const filtrado = e.n !== N;
+  let s = `${filtrado ? 'Con los filtros actuales hay' : 'El catálogo recoge'} <b>${miles(e.n)} terremotos</b>${filtrado ? ` (${pct(100 * e.n / N)} del total)` : ''} entre el ${fechaDia(d0)} y el ${fechaDia(d1)}; el mayor, de <b>magnitud ${dec(e.max)}</b>, fue ${esc(lugarCorto(D.lugar[e.im]))} el ${fecha(D.t[e.im])}.`;
+  const extras = [];
+  if (e.max >= 7) {
+    let c = 0; for (const i of idx) { const dt = D.t[i] - D.t[e.im]; if (dt > 0 && dt <= 7 * DIA && distKm(i, e.im) < 400) c++; }
+    if (c >= 10) extras.push(`Tras ese terremoto se registraron <b>${miles(c)} eventos</b>${filtrado ? ' (con los filtros actuales)' : ''} en los 7 días siguientes a menos de 400 km (probables réplicas).`);
+  }
+  if (F.pais < 0 && e.con > 0) { const top = [...e.ps.entries()].sort((a, b) => b[1] - a[1])[0]; extras.push(`<b>${esc(D.paises[top[0]])}</b> concentra el ${pct(100 * top[1] / e.con)} de los eventos con país asignado (el ${pct(e.sinp)} no lo tiene).`); }
+  extras.push(`El ${pct(100 * e.prof[0] / e.n)} son superficiales (< 70 km) y el ${pct(100 * e.prof[2] / e.n)} profundos (≥ 300 km).`);
+  el.innerHTML = s + ' ' + extras.slice(0, 2).join(' ');
+}
+
+// ---------- Mapa en canvas (plano Natural Earth o globo ortográfico) ----------
+const MAPA_BASE = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json';
+const Mapa = (() => {
+  const box = $('#g-mapa'), cv = $('#cv'), ctx = cv.getContext('2d'), tip = $('#tip');
+  const tieneD3 = typeof d3 !== 'undefined' && d3.geoProjection && d3.geoOrthographic && typeof topojson !== 'undefined';
+  const neRaw = (l, p) => { const p2 = p * p, p4 = p2 * p2; return [l * (0.8707 - 0.131979 * p2 + p4 * (-0.013791 + p4 * (0.003971 * p2 - 0.001529 * p4))), p * (1.007226 + p2 * (0.015085 + p4 * (-0.044475 + 0.028874 * p2 - 0.005916 * p4)))]; };
+  const SX = neRaw(Math.PI, 0)[0], SY = neRaw(0, Math.PI / 2)[1], LON0 = 150 * DEG;
+  const p2d = tieneD3 ? d3.geoProjection(neRaw).rotate([-150, 0]).precision(.5) : null;
+  const p3d = tieneD3 ? d3.geoOrthographic().clipAngle(90).precision(.5) : null;
+  let W = 0, H = 0, DPR = 1, idx = [], cursor = null, pend = false, land = null, bordes = null, fs = 1, arr = null, anim = null;
+  const xs = new Float32Array(N), ys = new Float32Array(N);
+  const V2 = { k: 1, px: 0, py: 0 }, V3 = { k: 1, lon: 140, lat: 15 };
+  let s2 = 1, tx2 = 0, ty2 = 0, R3 = 1;
+
+  const pedir = () => { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; dibuja(); }); };
+  function ajusta() {
+    const r = box.getBoundingClientRect(), w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height)); DPR = Math.min(2, window.devicePixelRatio || 1);
+    if (w !== W || h !== H || cv.width !== Math.round(w * DPR)) { W = w; H = h; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }
+  }
+  function params() {
+    if (F.vista === '2d') { const base = Math.min((W - 16) / (2 * SX), (H - 16) / (2 * SY)); s2 = base * V2.k; tx2 = W / 2 + V2.px; ty2 = H / 2 + V2.py; fs = Math.max(.75, Math.min(1.5, Math.sqrt(Math.min(W, H * 1.8) / 380))) * (1 + (V2.k - 1) * .12); }
+    else { R3 = (Math.min(W, H) / 2 - 10) * V3.k; fs = Math.max(.75, Math.min(1.6, Math.sqrt(Math.min(W, H) / 330))) * (1 + (V3.k - 1) * .1); }
+  }
+  function proyecta() {
+    const m = idx.length;
+    if (F.vista === '2d') {
+      for (let j = 0; j < m; j++) { const i = idx[j]; let dl = LAM[i] - LON0; if (dl < -Math.PI) dl += TAU; else if (dl > Math.PI) dl -= TAU; xs[j] = tx2 + s2 * dl * XF[i]; ys[j] = ty2 - s2 * YN[i]; }
+    } else {
+      const l0 = V3.lon * DEG, p0 = V3.lat * DEG, sp0 = Math.sin(p0), cp0 = Math.cos(p0);
+      for (let j = 0; j < m; j++) {
+        const i = idx[j], dl = LAM[i] - l0, c = Math.cos(dl);
+        if (sp0 * SP[i] + cp0 * CP[i] * c <= .02) { xs[j] = NaN; continue; }
+        xs[j] = W / 2 + R3 * CP[i] * Math.sin(dl); ys[j] = H / 2 - R3 * (cp0 * SP[i] - sp0 * CP[i] * c);
+      }
+    }
+  }
+  function posUno(i) {   // posición en pantalla de un evento (o null si queda oculto)
+    if (F.vista === '2d') { let dl = LAM[i] - LON0; if (dl < -Math.PI) dl += TAU; else if (dl > Math.PI) dl -= TAU; return [tx2 + s2 * dl * XF[i], ty2 - s2 * YN[i]]; }
+    const l0 = V3.lon * DEG, p0 = V3.lat * DEG, sp0 = Math.sin(p0), cp0 = Math.cos(p0), dl = LAM[i] - l0, c = Math.cos(dl);
+    if (sp0 * SP[i] + cp0 * CP[i] * c <= .02) return null;
+    return [W / 2 + R3 * CP[i] * Math.sin(dl), H / 2 - R3 * (cp0 * SP[i] - sp0 * CP[i] * c)];
+  }
+  function contorno2d() {
+    ctx.beginPath(); const pasos = 60;
+    for (let k = 0; k <= pasos; k++) { const p = -Math.PI / 2 + Math.PI * k / pasos, x = -Math.PI * (0.8707 - 0.131979 * p * p + Math.pow(p, 4) * (-0.013791 + Math.pow(p, 4) * (0.003971 * p * p - 0.001529 * Math.pow(p, 4)))); const y = neRaw(0, p)[1]; k ? ctx.lineTo(tx2 + s2 * x, ty2 - s2 * y) : ctx.moveTo(tx2 + s2 * x, ty2 - s2 * y); }
+    for (let k = pasos; k >= 0; k--) { const p = -Math.PI / 2 + Math.PI * k / pasos, x = Math.PI * (0.8707 - 0.131979 * p * p + Math.pow(p, 4) * (-0.013791 + Math.pow(p, 4) * (0.003971 * p * p - 0.001529 * Math.pow(p, 4)))); ctx.lineTo(tx2 + s2 * x, ty2 - s2 * neRaw(0, p)[1]); }
+    ctx.closePath();
+  }
+  function fondo() {
+    const g3 = F.vista === '3d';
+    if (!g3) { contorno2d(); ctx.fillStyle = '#0a0e13'; ctx.fill(); }
+    else {
+      const gr = ctx.createRadialGradient(W / 2 - R3 * .35, H / 2 - R3 * .35, R3 * .1, W / 2, H / 2, R3);
+      gr.addColorStop(0, '#13202a'); gr.addColorStop(1, '#070a0e');
+      ctx.beginPath(); ctx.arc(W / 2, H / 2, R3, 0, TAU); ctx.fillStyle = gr; ctx.fill();
+    }
+    if (tieneD3) {
+      const proj = g3 ? p3d.rotate([-V3.lon, -V3.lat]).scale(R3).translate([W / 2, H / 2]) : p2d.scale(s2).translate([tx2, ty2]);
+      const path = d3.geoPath(proj, ctx);
+      ctx.beginPath(); path(d3.geoGraticule10()); ctx.strokeStyle = 'rgba(120,140,160,.10)'; ctx.lineWidth = .6; ctx.stroke();
+      if (land) { ctx.beginPath(); path(land); ctx.fillStyle = '#2b323d'; ctx.fill(); }
+      if (bordes) { ctx.beginPath(); path(bordes); ctx.strokeStyle = 'rgba(160,170,185,.22)'; ctx.lineWidth = .5; ctx.stroke(); }
+    }
+    if (g3) { ctx.save(); ctx.shadowColor = 'rgba(34,211,238,.45)'; ctx.shadowBlur = 16; ctx.beginPath(); ctx.arc(W / 2, H / 2, R3, 0, TAU); ctx.strokeStyle = 'rgba(34,211,238,.35)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.restore(); }
+    else { contorno2d(); ctx.strokeStyle = '#242c37'; ctx.lineWidth = 1; ctx.stroke(); }
+  }
+  function puntos() {
+    const m = idx.length, cd = cursor === null ? Infinity : Math.floor(cursor);
+    const pasada = (alfa, test) => {
+      ctx.globalAlpha = alfa; let b = -1; ctx.beginPath();
+      for (let j = 0; j < m; j++) {
+        const x = xs[j]; if (x !== x) continue; const i = idx[j];
+        if (x < -12 || x > W + 12 || ys[j] < -12 || ys[j] > H + 12) continue;
+        if (!test(i)) continue;
+        const c = CI[i]; if (c !== b) { if (b >= 0) ctx.fill(); ctx.fillStyle = COLORES[c]; ctx.beginPath(); b = c; }
+        const r = RAD[i] * fs; ctx.moveTo(x + r, ys[j]); ctx.arc(x, ys[j], r, 0, TAU);
+      }
+      ctx.fill();
+    };
+    if (cursor === null) pasada(.82, () => true);
+    else { pasada(.4, i => DAY[i] <= cd && cd - DAY[i] > 2); pasada(.95, i => DAY[i] <= cd && cd - DAY[i] <= 2); }
+    ctx.globalAlpha = 1;
+    if (cursor !== null) {   // destello de los terremotos grandes recién ocurridos
+      for (let j = 0; j < m; j++) { const x = xs[j]; if (x !== x) continue; const i = idx[j]; if (D.mag[i] < 6 || DAY[i] > cd) continue; const edad = cursor - DAY[i]; if (edad > 2.5) continue;
+        ctx.beginPath(); ctx.arc(x, ys[j], RAD[i] * fs + 4 + edad * 10, 0, TAU); ctx.strokeStyle = `rgba(251,191,36,${(1 - edad / 2.5).toFixed(2)})`; ctx.lineWidth = 1.6; ctx.stroke(); }
+    }
+    if (F.sel !== null) { const p = posUno(F.sel); if (p) { ctx.beginPath(); ctx.arc(p[0], p[1], RAD[F.sel] * fs + 6, 0, TAU); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); } }
+  }
+  function dibuja() {
+    ajusta(); if (!W) return; params(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+    fondo(); proyecta(); puntos();
+  }
+  // ---- interacción ----
+  function cerca(px, py) {
+    let mejor = -1, bs = 1; const m = idx.length, cd = cursor === null ? Infinity : Math.floor(cursor);
+    for (let j = 0; j < m; j++) { const x = xs[j]; if (x !== x) continue; const i = idx[j]; if (DAY[i] > cd) continue; const dx = x - px, dy = ys[j] - py, r = RAD[i] * fs + 4, s = (dx * dx + dy * dy) / (r * r); if (s < bs) { bs = s; mejor = i; } }
+    return mejor;
+  }
+  function muestraTip(i, px, py) {
+    if (i < 0) { tip.hidden = true; return; }
+    tip.innerHTML = `<b>M${dec(D.mag[i])}</b> · ${Math.round(D.dep[i])} km<br>${esc(D.lugar[i] || 'Ubicación desconocida')}<br>${fecha(D.t[i])}${D.pais[i] >= 0 ? ' · ' + esc(D.paises[D.pais[i]]) : ''}`;
+    tip.hidden = false; const tw = tip.offsetWidth, th = tip.offsetHeight;
+    tip.style.left = Math.max(4, Math.min(W - tw - 4, px + 14)) + 'px'; tip.style.top = Math.max(4, Math.min(H - th - 4, py + 14)) + 'px';
+  }
+  box.addEventListener('pointerdown', e => { if (e.target.closest('.zoom,#sel')) return; try { box.setPointerCapture(e.pointerId); } catch (_) { } arr = { x: e.clientX, y: e.clientY, mov: 0 }; box.classList.add('arr'); tip.hidden = true; anim = null; });
+  box.addEventListener('pointermove', e => {
+    const r = box.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    if (arr) {
+      const dx = e.clientX - arr.x, dy = e.clientY - arr.y; arr.x = e.clientX; arr.y = e.clientY; arr.mov += Math.abs(dx) + Math.abs(dy);
+      if (F.vista === '2d') { V2.px += dx; V2.py += dy; } else { V3.lon -= dx / R3 / DEG; V3.lat = Math.max(-80, Math.min(80, V3.lat + dy / R3 / DEG)); }
+      pedir();
+    } else if (e.pointerType === 'mouse') muestraTip(cerca(px, py), px, py);
+  });
+  const sueltaP = e => { if (!arr) return; const mov = arr.mov; arr = null; box.classList.remove('arr'); if (mov < 5) { const r = box.getBoundingClientRect(), i = cerca(e.clientX - r.left, e.clientY - r.top); Mapa.onSel(i >= 0 ? i : null); } };
+  box.addEventListener('pointerup', sueltaP); box.addEventListener('pointercancel', () => { arr = null; box.classList.remove('arr'); });
+  box.addEventListener('pointerleave', () => { tip.hidden = true; });
+  box.addEventListener('wheel', e => { e.preventDefault(); const r = box.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.18 : 1 / 1.18, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  function zoom(f, cx = W / 2, cy = H / 2) {
+    if (F.vista === '2d') { const k = Math.max(1, Math.min(14, V2.k * f)), g = k / V2.k; const tx = W / 2 + V2.px, ty = H / 2 + V2.py; V2.px = cx - g * (cx - tx) - W / 2; V2.py = cy - g * (cy - ty) - H / 2; V2.k = k; if (k === 1) { V2.px = 0; V2.py = 0; } }
+    else V3.k = Math.max(.7, Math.min(6, V3.k * f));
+    pedir();
+  }
+  $('#z-in').addEventListener('click', () => zoom(1.4)); $('#z-out').addEventListener('click', () => zoom(1 / 1.4));
+  $('#z-rst').addEventListener('click', () => { V2.k = 1; V2.px = V2.py = 0; V3.k = 1; V3.lon = 140; V3.lat = 15; pedir(); });
+  // ---- animaciones (volar hasta un evento) ----
+  function vuela(i) {
+    params();
+    if (F.vista === '3d') {
+      let dl = D.lon[i] - V3.lon; while (dl > 180) dl -= 360; while (dl < -180) dl += 360;
+      const a = { lon: V3.lon, lat: V3.lat }, b = { lon: V3.lon + dl, lat: Math.max(-70, Math.min(70, D.lat[i])) };
+      if (reducido) { V3.lon = b.lon; V3.lat = b.lat; pedir(); return; }
+      anim = { t0: performance.now(), d: 650, paso: f => { V3.lon = a.lon + (b.lon - a.lon) * f; V3.lat = a.lat + (b.lat - a.lat) * f; } };
+    } else {
+      const k = Math.max(V2.k, 2.2), base = s2 / V2.k; let dl = LAM[i] - LON0; if (dl < -Math.PI) dl += TAU; else if (dl > Math.PI) dl -= TAU;
+      const a = { k: V2.k, px: V2.px, py: V2.py }, b = { k, px: -base * k * dl * XF[i], py: base * k * YN[i] };
+      if (reducido) { Object.assign(V2, b); pedir(); return; }
+      anim = { t0: performance.now(), d: 650, paso: f => { V2.k = a.k + (b.k - a.k) * f; V2.px = a.px + (b.px - a.px) * f; V2.py = a.py + (b.py - a.py) * f; } };
+    }
+    const bucle = ts => { if (!anim) return; let f = Math.min(1, (ts - anim.t0) / anim.d); f = f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2; anim.paso(f); dibuja(); if (f < 1) requestAnimationFrame(bucle); else anim = null; };
+    requestAnimationFrame(bucle);
+  }
+  // ---- carga del mapa base ----
+  if (tieneD3) {
+    fetch(MAPA_BASE).then(r => r.json()).then(w => { land = topojson.feature(w, w.objects.land); bordes = topojson.mesh(w, w.objects.countries, (a, b) => a !== b); pedir(); })
+      .catch(() => { $('#nota-mapa').textContent = 'Sin conexión: no se pudo cargar el mapa base'; });
+  } else $('#nota-mapa').textContent = 'Sin conexión: no se pudieron cargar las librerías del mapa base';
+  new ResizeObserver(() => pedir()).observe(box);
+  // ---- vida continua: pulsos sobre los grandes terremotos, barrido de radar y giro automático del globo ----
+  const cv2 = $('#cv2'), c2 = cv2.getContext('2d');
+  let ultInt = -1e9, tPrev = 0, tDib = 0, sobre = false;
+  const marcaInt = () => { ultInt = performance.now(); };
+  box.addEventListener('pointerenter', () => { sobre = true; }); box.addEventListener('pointerleave', () => { sobre = false; marcaInt(); });
+  box.addEventListener('wheel', marcaInt, { passive: true }); box.addEventListener('pointerdown', marcaInt);
+  function vivo(ts) {
+    requestAnimationFrame(vivo);
+    if (reducido || document.hidden || !W || !box.offsetParent) return;
+    const dt = Math.min(64, ts - tPrev); tPrev = ts;
+    const quieto = !arr && !anim && !sobre && ts - ultInt > 3000 && F.sel === null;
+    if (F.vista === '3d' && quieto && (cursor === null) && ts - tDib > 30) { V3.lon += dt * 0.006; tDib = ts; dibuja(); }
+    if (cv2.width !== cv.width || cv2.height !== cv.height) { cv2.width = cv.width; cv2.height = cv.height; }
+    c2.setTransform(DPR, 0, 0, DPR, 0, 0); c2.clearRect(0, 0, W, H);
+    const cd = cursor === null ? Infinity : Math.floor(cursor);
+    // anillos que se expanden alrededor de los eventos más fuertes (idx va de menor a mayor magnitud)
+    let n = 0;
+    for (let j = idx.length - 1; j >= 0 && n < 30; j--) {
+      const i = idx[j]; if (D.mag[i] < 6.3) break; if (DAY[i] > cd) continue;
+      const p = posUno(i); if (!p || p[0] < -20 || p[0] > W + 20 || p[1] < -20 || p[1] > H + 20) continue; n++;
+      const r0 = RAD[i] * fs + 2, col = D.mag[i] >= 7 ? '251,191,36' : '236,254,255';
+      for (let k = 0; k < 2; k++) {
+        const f = ((ts / 2200) + k * 0.5 + i * 0.37) % 1;
+        c2.beginPath(); c2.arc(p[0], p[1], r0 + f * (D.mag[i] >= 7 ? 26 : 18), 0, TAU); c2.strokeStyle = `rgba(${col},${((1 - f) * 0.6).toFixed(3)})`; c2.lineWidth = 1.3; c2.stroke();
+      }
+    }
+    if (F.sel !== null) { const p = posUno(F.sel); if (p) { const f = (ts / 1100) % 1; c2.beginPath(); c2.arc(p[0], p[1], RAD[F.sel] * fs + 6 + f * 16, 0, TAU); c2.strokeStyle = `rgba(255,255,255,${((1 - f) * 0.7).toFixed(3)})`; c2.lineWidth = 1.5; c2.stroke(); } }
+    if (F.vista === '2d') {   // línea de barrido tipo radar
+      const f = (ts / 9000) % 1, x = -40 + f * (W + 80), g = c2.createLinearGradient(x - 90, 0, x, 0);
+      g.addColorStop(0, 'rgba(34,211,238,0)'); g.addColorStop(1, 'rgba(34,211,238,.10)');
+      c2.fillStyle = g; c2.fillRect(x - 90, 0, 90, H); c2.fillStyle = 'rgba(34,211,238,.35)'; c2.fillRect(x, 0, 1, H);
+    }
+  }
+  requestAnimationFrame(vivo);
+  return {
+    set(i) { idx = i; pedir(); }, cursor(c) { cursor = c; pedir(); }, vista() { anim = null; pedir(); }, vuela, redibuja: pedir, onSel() { },
+    cuenta(c) { const cd = Math.floor(c); let n = 0; for (const i of idx) if (DAY[i] <= cd) n++; return n; }
+  };
+})();
+
+// ---------- selección de un evento (tarjeta fija sobre el mapa) ----------
+function muestraSel() {
+  const c = $('#sel'); if (F.sel === null) { c.hidden = true; return; }
+  const i = F.sel;
+  c.innerHTML = `<button class="x" type="button" aria-label="Cerrar">✕</button><b>M${dec(D.mag[i])}</b> · ${Math.round(D.dep[i])} km<br>${esc(D.lugar[i] || 'Ubicación desconocida')}<br>${fecha(D.t[i])}${D.pais[i] >= 0 ? ' · ' + esc(D.paises[D.pais[i]]) : ''}`;
+  c.hidden = false;
+}
+$('#sel').addEventListener('click', e => { if (e.target.closest('.x')) { F.sel = null; muestraSel(); Mapa.redibuja(); renderLista(filtrar()); } });
+Mapa.onSel = i => { F.sel = i; muestraSel(); Mapa.redibuja(); renderLista(filtrar()); };
+
+// ---------- mayores ----------
+function renderLista(idx) {
+  const top = idx.slice(-12).reverse();   // los datos llegan ordenados por magnitud ascendente
+  $('#mayores').innerHTML = top.length ? top.map(i => `<button type="button" data-i="${i}" aria-pressed="${F.sel === i}">
+    <span class="mag" style="background:${colorMag(D.mag[i])}">${dec(D.mag[i])}</span>
+    <span><span class="l1">${esc(D.lugar[i] || 'Ubicación desconocida')}</span><span class="l2">${fecha(D.t[i])} · ${Math.round(D.dep[i])} km${D.pais[i] >= 0 ? ' · ' + esc(D.paises[D.pais[i]]) : ''}</span></span></button>`).join('')
+    : '<div class="vacio">Sin eventos con estos filtros</div>';
+}
+$('#mayores').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i;
+  F.sel = F.sel === i ? null : i; muestraSel(); if (F.sel !== null) Mapa.vuela(i); Mapa.redibuja(); renderLista(filtrar());
+});
+
+// ---------- plotly: utilidades ----------
+const base = (extra = {}) => Object.assign({
+  paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', separators: ',.',
+  font: { family: FUENTE, size: 11, color: COL.texto2 }, margin: { l: 44, r: 10, t: 4, b: 32 },
+  hoverlabel: { bgcolor: '#1c212a', bordercolor: '#363e4b', font: { family: FUENTE, color: COL.texto } }, showlegend: false
+}, extra);
+const eje = (extra = {}) => Object.assign({ gridcolor: COL.rej, zeroline: false, linecolor: COL.borde, tickfont: { color: COL.texto2, size: 10.5 }, automargin: true }, extra);
+const tituloEje = t => ({ text: t, font: { color: COL.texto2, size: 11 }, standoff: 4 });
+const sinDatos = (id, msg = 'Sin eventos con estos filtros') => { Plotly.purge(id); $('#' + id).innerHTML = `<div class="vacio">${msg}</div>`; };
+const limpia = id => { if ($('#' + id + ' .vacio')) { Plotly.purge(id); $('#' + id).innerHTML = ''; return true; } return false; };
+const listo = {};
+
+// ---------- actividad diaria ----------
+function renderLinea(idx) {
+  if (!idx.length) return sinDatos('g-linea');
+  if (limpia('g-linea')) listo.linea = false;
+  const n = dMax - dMin + 1, c = [new Array(n).fill(0), new Array(n).fill(0), new Array(n).fill(0)];
+  for (const i of idx) c[claseMag(D.mag[i])][DAY[i] - dMin]++;
+  const x = Array.from({ length: n }, (_, k) => (dMin + k) * MS), nombres = ['M < 5', 'M 5 – 5,9', 'M ≥ 6'], colores = [COL.c1, COL.c2, COL.c3];
+  const trazas = c.map((y, k) => ({ type: 'bar', x, y, name: nombres[k], marker: { color: colores[k], line: { color: COL.sup, width: .5 } }, hovertemplate: `%{x|%d/%m/%Y}<br>${nombres[k]}: %{y:,} eventos<extra></extra>` }));
+  let pico = 0, pk = 0; for (let k = 0; k < n; k++) { const t = c[0][k] + c[1][k] + c[2][k]; if (t > pico) { pico = t; pk = k; } }
+  const shapes = F.d0 !== null ? [{ type: 'rect', xref: 'x', yref: 'paper', x0: (F.d0 - .5) * MS, x1: (F.d1 + .5) * MS, y0: 0, y1: 1, fillcolor: 'rgba(34,211,238,.14)', line: { color: COL.c2, width: 1, dash: 'dot' }, layer: 'below' }] : [];
+  Plotly.react('g-linea', trazas, base({ barmode: 'stack', bargap: .1, dragmode: 'select', selectdirection: 'h', shapes, showlegend: true,
+    legend: { orientation: 'h', x: 1, xanchor: 'right', y: 1.02, yanchor: 'bottom', font: { color: COL.texto2, size: 10.5 } }, margin: { l: 44, r: 8, t: 18, b: 24 },
+    xaxis: eje({ type: 'date', tickformat: '%d/%m', showgrid: false }), yaxis: eje({ title: tituloEje('Eventos') }),
+    annotations: pico ? [{ x: (dMin + pk) * MS, y: pico, text: `Pico ${fechaDia(dMin + pk)} · ${miles(pico)}`, showarrow: false, yshift: 10, font: { color: COL.texto2, size: 10.5 } }] : [] }), CFG).then(() => {
+    Rep.linea();
+    if (listo.linea) return; listo.linea = true; const g = $('#g-linea');
+    g.on('plotly_selected', ev => {
+      if (!ev || !ev.range) return;
+      const num = v => typeof v === 'number' ? v : Date.parse(String(v).replace(' ', 'T') + (String(v).endsWith('Z') ? '' : 'Z'));
+      let a = Math.ceil(num(ev.range.x[0]) / MS), b = Math.floor(num(ev.range.x[1]) / MS);
+      if (a > b) a = b = Math.round((num(ev.range.x[0]) + num(ev.range.x[1])) / 2 / MS);
+      F.d0 = a; F.d1 = b; F.filas = 40; actualiza();
+    });
+    g.on('plotly_deselect', () => { if (F.d0 !== null) { F.d0 = F.d1 = null; actualiza(); } });
+  });
+}
+
+// ---------- países ----------
+function renderPaises(idx) {
+  const c = new Map(); let con = 0; for (const i of idx) { const p = D.pais[i]; if (p >= 0) { c.set(p, (c.get(p) || 0) + 1); con++; } }
+  $('#d-pais').textContent = idx.length ? `${pct(100 * con / idx.length)} con país · pulsa para filtrar` : '';
+  const top = [...c.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+  if (!top.length) return sinDatos('g-pais', 'Sin eventos con país asignado');
+  if (limpia('g-pais')) listo.pais = false;
+  Plotly.react('g-pais', [{ type: 'bar', orientation: 'h', x: top.map(t => t[1]), y: top.map(t => D.paises[t[0]]), customdata: top.map(t => t[0]),
+    marker: { color: top.map(t => t[0] === F.pais ? COL.c3 : COL.c2) }, text: top.map(t => miles(t[1])), textposition: 'outside', cliponaxis: false, textfont: { color: COL.texto2, size: 10.5 }, hovertemplate: '%{y}: %{x:,} eventos<extra></extra>' }],
+    base({ margin: { l: 86, r: 30, t: 2, b: 22 }, bargap: .3, xaxis: eje({ range: [0, top[0][1] * 1.18], showgrid: false, showticklabels: false }), yaxis: eje({ autorange: 'reversed', showgrid: false }) }), CFG).then(() => {
+    if (listo.pais) return; listo.pais = true;
+    $('#g-pais').on('plotly_click', ev => { const p = ev.points[0].customdata; F.pais = F.pais === p ? -1 : p; F.filas = 40; actualiza(); });
+  });
+}
+
+// ---------- Gutenberg–Richter ----------
+function renderGR(idx) {
+  const m = idx.map(i => D.mag[i]);
+  if (m.length < 30) return sinDatos('g-gr', 'Hacen falta al menos 30 eventos');
+  limpia('g-gr');
+  let lo = Infinity, hi = -Infinity; for (const v of m) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  const b0 = Math.round(lo * 10), b1 = Math.round(hi * 10), cont = new Array(b1 - b0 + 1).fill(0);
+  for (const v of m) cont[Math.round(v * 10) - b0]++;
+  const x = [], y = []; let acum = 0; for (let k = cont.length - 1; k >= 0; k--) { acum += cont[k]; x.unshift((b0 + k) / 10); y.unshift(acum); }
+  const trazas = [{ type: 'scatter', mode: 'markers', x, y, marker: { color: COL.c2, size: 5, line: { color: COL.sup, width: 1 } }, hovertemplate: 'M ≥ %{x:.1f}: %{y:,} eventos<extra></extra>' }];
+  const Mc = Math.max(4.5, lo), sel = m.filter(v => v >= Mc); let nota = [];
+  if (sel.length >= 50) {
+    const b = Math.LOG10E / (media(sel) - (Mc - .05)), a = Math.log10(sel.length) + b * Mc;
+    trazas.push({ type: 'scatter', mode: 'lines', x: [Mc, hi], y: [Math.pow(10, a - b * Mc), Math.pow(10, a - b * hi)], line: { color: COL.texto2, width: 1.5, dash: 'dash' }, hoverinfo: 'skip' });
+    nota = [{ xref: 'paper', yref: 'paper', x: .98, y: .96, xanchor: 'right', yanchor: 'top', showarrow: false, align: 'right', text: `<b>b ≈ ${dec(b, 2)}</b><br><span style="color:${COL.texto3}">M ≥ ${dec(Mc)}</span>`, font: { color: COL.texto, size: 12 } }];
+  }
+  Plotly.react('g-gr', trazas, base({ margin: { l: 46, r: 8, t: 4, b: 34 }, annotations: nota,
+    xaxis: eje({ title: tituloEje('Magnitud') }), yaxis: eje({ type: 'log', range: [Math.log10(.8), Math.log10(y[0] * 1.5)], title: tituloEje('Eventos con magnitud ≥ M') }) }), CFG);
+}
+
+// ---------- dispersión ----------
+function renderDisp(idx) {
+  if (!idx.length) return sinDatos('g-disp');
+  limpia('g-disp');
+  const x = [], y = [], cd = [];
+  for (const i of idx) { x.push(D.mag[i] + (((i * 9301 + 49297) % 233280) / 233280 - .5) * .08); y.push(D.dep[i]); cd.push([D.mag[i].toFixed(1).replace('.', ','), Math.round(D.dep[i]), D.lugar[i] || '']); }
+  Plotly.react('g-disp', [{ type: 'scattergl', mode: 'markers', x, y, customdata: cd, marker: { color: COL.c2, size: 3.5, opacity: .32 }, hovertemplate: '<b>M%{customdata[0]}</b> · %{customdata[1]} km<br>%{customdata[2]}<extra></extra>' }],
+    base({ margin: { l: 46, r: 8, t: 4, b: 34 }, xaxis: eje({ title: tituloEje('Magnitud') }), yaxis: eje({ autorange: 'reversed', title: tituloEje('Profundidad (km)') }),
+      shapes: [70, 300].map(v => ({ type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y', y0: v, y1: v, line: { color: COL.borde, width: 1, dash: 'dot' } })) }), CFG);
+}
+
+// ---------- reproducción temporal ----------
+const Rep = (() => {
+  let cur = null, on = false, ultimo = 0, vel = 1, rango = [dMin, dMax];
+  const bPlay = $('#b-play'), sl = $('#r-cur'), tc = $('#t-cur'), bTodo = $('#b-todo');
+  const ajustaRango = () => { rango = F.d0 !== null ? [F.d0, F.d1] : [dMin, dMax]; sl.min = rango[0]; sl.max = rango[1]; if (cur !== null) cur = Math.max(rango[0], Math.min(rango[1] + .999, cur)); };
+  function pinta() {
+    bPlay.textContent = on ? '⏸' : '▶'; bPlay.setAttribute('aria-label', on ? 'Pausar' : 'Reproducir el periodo'); bTodo.hidden = cur === null;
+    if (cur === null) { tc.textContent = 'Reproduce el periodo en el mapa'; sl.value = rango[0]; }
+    else { sl.value = Math.floor(cur); tc.textContent = `${fechaDia(Math.floor(cur))} · ${miles(Mapa.cuenta(cur))} eventos`; }
+    linea();
+  }
+  function linea() {   // marca vertical sobre la gráfica diaria
+    const g = $('#g-linea'); let el = $('#cursor');
+    if (cur === null || !g._fullLayout || !g._fullLayout.xaxis) { if (el) el.style.display = 'none'; return; }
+    if (!el) { el = document.createElement('div'); el.id = 'cursor'; el.className = 'cursor'; g.appendChild(el); }
+    const xa = g._fullLayout.xaxis, ya = g._fullLayout.yaxis;
+    el.style.display = ''; el.style.left = (xa._offset + xa.l2p(cur * MS) - 1) + 'px'; el.style.top = ya._offset + 'px'; el.style.height = ya._length + 'px';
+  }
+  function tick(ts) {
+    if (!on) return; const dt = Math.min(.1, (ts - ultimo) / 1000); ultimo = ts;
+    cur += dt * ((rango[1] - rango[0] + 1) / 20) * vel;
+    if (cur >= rango[1] + 1) { cur = rango[1] + .999; on = false; }
+    Mapa.cursor(cur); pinta(); if (on) requestAnimationFrame(tick);
+  }
+  bPlay.addEventListener('click', () => {
+    if (on) { on = false; pinta(); return; }
+    ajustaRango(); if (cur === null || cur >= rango[1] + .9) cur = rango[0]; on = true; ultimo = performance.now(); Mapa.cursor(cur); pinta(); requestAnimationFrame(tick);
+  });
+  sl.addEventListener('input', () => { ajustaRango(); cur = +sl.value + .5; Mapa.cursor(cur); pinta(); });
+  $('#r-vel').addEventListener('change', e => { vel = +e.target.value; });
+  bTodo.addEventListener('click', () => fin());
+  function fin() { on = false; cur = null; Mapa.cursor(null); ajustaRango(); pinta(); }
+  return { pausa() { if (on) { on = false; pinta(); } }, fin, linea, refresca() { ajustaRango(); pinta(); } };
+})();
+
+// ---------- tabla ----------
+const COLS = [{ k: 't', t: 'Fecha (UTC)' }, { k: 'mag', t: 'Magnitud', num: 1 }, { k: 'dep', t: 'Profundidad (km)', num: 1 }, { k: 'lugar', t: 'Lugar' }, { k: 'pais', t: 'País' }];
+function renderTabla(idx) {
+  $('#cab-tabla').innerHTML = COLS.map(c => `<th scope="col" class="${c.num ? 'num' : ''}" data-k="${c.k}" tabindex="0" ${F.orden.col === c.k ? `aria-sort="${F.orden.dir > 0 ? 'ascending' : 'descending'}"` : ''}>${c.t} ${F.orden.col === c.k ? (F.orden.dir > 0 ? '▲' : '▼') : ''}</th>`).join('');
+  let f = idx; if (F.busca) f = f.filter(i => (D.lugar[i] + ' ' + (D.pais[i] >= 0 ? D.paises[D.pais[i]] : '')).toLowerCase().includes(F.busca));
+  const { col, dir } = F.orden, v = i => col === 'pais' ? (D.pais[i] >= 0 ? D.paises[D.pais[i]] : '') : D[col][i];
+  f = f.slice().sort((a, b) => { const x = v(a), y = v(b); return (typeof x === 'string' ? x.localeCompare(y, 'es') : x - y) * dir; });
+  $('#d-tabla').textContent = 'ordena pulsando las cabeceras';
+  $('#n-filas').textContent = `${miles(f.length)} eventos${F.busca ? ' que coinciden' : ''}`;
+  $('#filas').innerHTML = f.slice(0, F.filas).map(i => `<tr><td>${fecha(D.t[i])}</td><td class="num"><b>${dec(D.mag[i])}</b></td><td class="num">${dec(D.dep[i])}</td><td class="lugar">${esc(D.lugar[i] || '—')}</td><td>${D.pais[i] >= 0 ? esc(D.paises[D.pais[i]]) : '—'}</td></tr>`).join('');
+  $('#mas').style.display = f.length > F.filas ? '' : 'none';
+}
+const ordena = th => { if (!th) return; const k = th.dataset.k; F.orden = { col: k, dir: F.orden.col === k ? -F.orden.dir : (k === 'lugar' || k === 'pais' ? 1 : -1) }; renderTabla(filtrar()); };
+$('#cab-tabla').addEventListener('click', e => ordena(e.target.closest('th')));
+$('#cab-tabla').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ordena(e.target.closest('th')); } });
+
+// ---------- animación de la interfaz: reloj, sismógrafo y contadores ----------
+const relojEl = $('#reloj');
+const tickReloj = () => { const d = new Date(); relojEl.textContent = `${dd(d.getUTCHours())}:${dd(d.getUTCMinutes())}:${dd(d.getUTCSeconds())}`; };
+tickReloj(); setInterval(tickReloj, 1000);
+(() => {   // sismógrafo: traza que se desplaza con ráfagas cuya amplitud sale de magnitudes reales del catálogo
+  const cvs = $('#sismo'); if (!cvs || reducido) return; const g = cvs.getContext('2d'), w = cvs.width, h = cvs.height, buf = new Float32Array(w);
+  let fase = 0, rafaga = 0, ult = 0;
+  const lanza = () => { rafaga = Math.max(0.15, (D.mag[(Math.random() * N) | 0] - 3) / 5); setTimeout(lanza, 1800 + Math.random() * 4200); };
+  setTimeout(lanza, 900);
+  const paso = ts => {
+    requestAnimationFrame(paso); if (document.hidden || !cvs.offsetParent || ts - ult < 40) return; ult = ts;
+    fase += 1; rafaga *= 0.93; buf.copyWithin(0, 2);
+    for (let k = 2; k > 0; k--) buf[w - k] = (Math.random() - .5) * 0.18 + Math.sin(fase * 0.9) * rafaga * (0.6 + Math.random() * 0.4);
+    g.clearRect(0, 0, w, h); g.beginPath();
+    for (let x = 0; x < w; x++) { const y = h / 2 + buf[x] * h * 0.46; x ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.strokeStyle = '#22d3ee'; g.lineWidth = 1.6; g.stroke();
+  };
+  requestAnimationFrame(paso);
+})();
+const KIDS = ['k1', 'k2', 'k3', 'k4', 'k5', 'k6'];
+function contadores() {   // los números suben o bajan hasta su valor nuevo
+  for (const id of KIDS) {
+    const el = $('#' + id), nodo = el.firstChild; if (!nodo || nodo.nodeType !== 3) continue;
+    const txt = nodo.nodeValue, ok = /^[\d.]+(,\d+)?$/.test(txt); if (!ok) { el._v = undefined; continue; }
+    const dd_ = txt.includes(',') ? txt.split(',')[1].length : 0, fin = parseFloat(txt.replace(/\./g, '').replace(',', '.')), ini = el._v;
+    el._v = fin; if (ini === undefined || ini === fin || reducido) continue;
+    el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick');
+    const t0 = performance.now(), dur = 650, fmt = v => dd_ ? dec(v, dd_) : miles(v);
+    const paso = ts => { if (el._v !== fin) return; const f = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - f, 3); nodo.nodeValue = fmt(ini + (fin - ini) * e); if (f < 1) requestAnimationFrame(paso); else nodo.nodeValue = txt; };
+    nodo.nodeValue = fmt(ini); requestAnimationFrame(paso);
+  }
+}
+// ---------- ciclo de actualización ----------
+let pendiente = false;
+function actualiza() { if (pendiente) return; pendiente = true; setTimeout(() => { pendiente = false; pinta(); }, 0); }
+function pinta() {
+  const idx = filtrar(), ctx = filtrar('fecha');
+  $('#n-vis').textContent = miles(idx.length);
+  pintaControles();
+  if (F.pag === 'res') {
+    if (F.sel !== null && !idx.includes(F.sel)) { F.sel = null; muestraSel(); }
+    renderKPI(idx, ctx); contadores(); renderResumen(idx); Mapa.set(idx); Rep.refresca(); renderLista(idx); renderLinea(ctx); renderPaises(idx); renderGR(idx); renderDisp(idx);
+  } else renderTabla(idx);
+}
+let tmr = null;
+const ro = new ResizeObserver(() => { clearTimeout(tmr); tmr = setTimeout(() => { ['g-pais', 'g-linea', 'g-gr', 'g-disp'].forEach(id => { const el = document.getElementById(id); if (el && el.data && el.offsetWidth) Plotly.Plots.resize(el); }); Rep.linea(); }, 120); });
+['g-pais', 'g-linea', 'g-gr', 'g-disp'].forEach(id => ro.observe(document.getElementById(id)));
+pinta();
+})();
+</script>
+</body>
+</html>

@@ -1,9 +1,22 @@
 # Dashboard Sísmico
 
-Entorno Jupyter en Docker que lee la base PostgreSQL del Observatorio Sísmico (un proyecto aparte que recoge terremotos de USGS y EMSC; no se incluye aquí) y genera un dashboard interactivo con Plotly.
+Entorno Jupyter en Docker que lee la base PostgreSQL del Observatorio Sísmico (un proyecto aparte que recoge terremotos de USGS y EMSC; no se incluye aquí) y genera un dashboard interactivo (filtros, mapa con globo 3D, gráficas y tabla) en un único HTML.
+
+En local:
 
 ```text
 Cursor / navegador ── localhost:8888 ──► Jupyter (contenedor) ── red Docker ──► postgres:5432
+```
+
+En AWS, sin exponer ningún servicio a Internet (solo el puerto 22, solo desde una IP):
+
+```text
+Equipo local                                         EC2 (Ubuntu 24.04)
+────────────                                         ──────────────────
+Navegador ─► 127.0.0.1:18888 ┐                      Docker Compose
+Cliente SQL ► 127.0.0.1:15432 ┴─ túnel SSH cifrado ─►  ├─ Jupyter     127.0.0.1:8888
+VS Code (Remote - SSH) ──────── conexión SSH ───────►  └─ PostgreSQL  127.0.0.1:5432
+                                 (puerto 22)
 ```
 
 ## Fases del proyecto
@@ -13,17 +26,27 @@ Objetivo: analizar los terremotos del Observatorio con Python y un dashboard int
 | Fase | Objetivo | Entregable | Estado |
 |---|---|---|---|
 | 1 | Infraestructura local | Jupyter en Docker conectado a PostgreSQL y usado desde el editor (Cursor) | Completada |
-| 2 | Análisis y dashboard | Cuaderno con extracción, limpieza, KPIs y dashboard Plotly exportable a HTML | Completada |
+| 2 | Análisis y dashboard | Cuaderno con extracción, limpieza y KPIs, y dashboard interactivo exportable a HTML | Completada |
 | 3 | AWS: instancia y acceso seguro | EC2 creada con grupo de seguridad cerrado (solo SSH desde mi IP), par de claves, huella del servidor verificada y primera conexión SSH | Completada |
 | 4 | AWS: servicios y datos | Docker, PostgreSQL con `historico` y `geo` cargados, usuario de solo lectura y Jupyter, sin puertos abiertos a Internet | Completada |
 | 5 | Trabajo remoto | Túneles a 5432 y 8888, editor conectado por SSH y cuaderno de la fase 2 ejecutado contra la base de AWS | Completada |
-| 6 | Automatización y extras | Script Bash de despliegue y túneles; opcionalmente VPN y publicación en Netlify | Pendiente |
+| 6 | Automatización y extras | Script Bash que verifica la huella y abre los túneles; opcionalmente VPN y publicación en Netlify | En curso (script hecho; extras pendientes) |
 
 ### Fase 1 · Infraestructura local
 Jupyter en un contenedor Docker, en la misma red que PostgreSQL, y el editor usándolo como kernel. Se verifica con `notebooks/01_pruebas_conexion.ipynb`.
 
 ### Fase 2 · Análisis y dashboard
-`notebooks/dashboard_sismico.ipynb`: SQL con `psycopg` → DataFrame → EDA y limpieza → KPIs → Plotly → HTML. Se trabaja con el histórico de 2025.
+`notebooks/dashboard_sismico.ipynb`: SQL con `psycopg` → DataFrame → EDA y limpieza → KPIs → plantilla HTML (Plotly.js) → HTML. Se trabaja con el histórico de 2025. El cuaderno prepara los datos y la plantilla `notebooks/dashboard_plantilla.html` aporta el diseño y el código de las gráficas. El dashboard es un cuadro de mando que cabe en una sola pantalla (sin scroll en 1280×720 o más), con tema oscuro y la paleta de la web del Observatorio:
+- **Panel lateral de filtros**, con barras de datos que muestran el peso de cada opción: magnitud mínima, clases de profundidad, mes y país (con buscador). Los filtros se aplican a todo a la vez y se cruzan entre sí.
+- **Seis indicadores** con su contexto (porcentajes, mediana, lugar del mayor evento), una minigráfica mensual y, cuando hay filtros activos, su variación frente al total (`▲ +0,45`, `▼ −33,8 km`).
+- **Resumen automático** en una frase, generado con los datos filtrados: volumen, mayor evento, probables réplicas (eventos a menos de 400 km en los 7 días siguientes), país que concentra más eventos y reparto por profundidad.
+- **Mapa propio dibujado en canvas** (plano Natural Earth o globo 3D) que mueve los 18.302 puntos con fluidez (zoom con la rueda, arrastre, tarjeta de detalle al pulsar un evento y vuelo hasta el evento elegido en la lista).
+- **Reproducción temporal:** un botón ▶ recorre el periodo y el mapa va mostrando los terremotos día a día (destello en los de M ≥ 6), con una marca sobre la gráfica diaria y velocidades ×1, ×2 y ×4.
+- **Otros visuales:** ranking de países (pulsar una barra filtra por ese país), mayores terremotos, actividad diaria por magnitud (arrastrar sobre ella filtra un periodo), relación frecuencia–magnitud de Gutenberg–Richter con la estimación del valor b, y magnitud frente a profundidad.
+- **Página «Eventos»** con la tabla completa, búsqueda y ordenación, como alternativa accesible a las gráficas.
+- En pantallas pequeñas la página se apila y se desplaza.
+
+Los filtros se resuelven en el navegador: el HTML es un único archivo que se abre sin Jupyter ni base de datos.
 
 ### Fase 3 · AWS: instancia y acceso seguro
 Se hizo desde la consola web de AWS (Learner Lab de AWS Academy, región us-east-1), sin código.
@@ -47,8 +70,21 @@ Se hizo desde la consola web de AWS (Learner Lab de AWS Academy, región us-east
 - Cada vez que se arranca la instancia cambia la IP pública: hay que actualizar `HostName` en el atajo.
 
 ### Fase 6 · Automatización y extras
-- Script Bash que crea la clave, instala la pública, comprueba la huella, abre los túneles y conecta.
-- Opcionales: VPN para acceso privado, publicación del HTML estático en Netlify.
+- **Script `scripts/conectar.sh`** (hecho): valida la IP y la clave, muestra la huella ED25519 del servidor y pide compararla con la de la consola de AWS antes de guardarla en `known_hosts`, y abre los túneles a Jupyter y PostgreSQL. Con `StrictHostKeyChecking=yes`, si la huella cambia después, SSH se niega a conectar. Se ejecuta con Bash (en Windows, Git Bash):
+
+  ```bash
+  ./scripts/conectar.sh <IP_PUBLICA> [RUTA_A_LA_CLAVE.pem]
+  ```
+
+  La clave también puede indicarse con `OBSERVATORIO_KEY` (por defecto `~/.ssh/observatorio-key.pem`) y los puertos locales con `PUERTO_JUPYTER` y `PUERTO_POSTGRES` (por defecto 18888 y 15432). El script deja los túneles abiertos hasta pulsar `Ctrl+C`. Alternativa sin script: `ssh observatorio-tunel`, con el bloque de `ssh/config.example`.
+- **Script `scripts/actualizar-ip.sh`** (hecho): la IP pública cambia cada vez que se arranca la instancia; este script escribe la nueva en `HostName` de los bloques `observatorio-aws` y `observatorio-tunel` de `~/.ssh/config` (con copia de seguridad en `config.bak`):
+
+  ```bash
+  ./scripts/actualizar-ip.sh <IP_PUBLICA>
+  ```
+- Pendiente: generar la clave en local e instalar la pública desde el propio script.
+- **VPN: no implementada.** La superficie expuesta ya es mínima (solo el puerto 22, solo desde una IP), y una VPN propia (por ejemplo WireGuard en la propia instancia) seguiría necesitando un puerto abierto a Internet, el de la VPN, a cambio de más configuración y del riesgo de perder el acceso si falla. Queda como mejora futura: abrir solo el puerto UDP de WireGuard en el grupo de seguridad y entrar por SSH a la IP privada de la VPN.
+- Opcional pendiente: publicación del HTML estático en Netlify.
 
 > **Nota:** el reparto en seis fases y la separación en dos proyectos (Observatorio y Dashboard) son decisiones propias, no requisitos del profesor.
 
@@ -68,6 +104,26 @@ docker compose up -d --build jupyter
 
 4. Abrir `notebooks/dashboard_sismico.ipynb` y ejecutar todas las celdas.
 
+## Servidor de AWS: retomar y apagar
+**Retomar** (la instancia está detenida):
+1. En AWS Academy, *Start Lab* y esperar al círculo verde; abrir la consola.
+2. EC2 → Instancias → *Iniciar instancia*. Esperar a *En ejecución* y copiar la IP pública nueva. Los contenedores arrancan solos (`restart: unless-stopped`).
+3. Actualizar el atajo SSH con la IP nueva (necesario para el editor remoto):
+
+   ```bash
+   ./scripts/actualizar-ip.sh <IP_PUBLICA>
+   ```
+4. Abrir los túneles y dejar esa terminal abierta:
+
+   ```bash
+   ./scripts/conectar.sh <IP_PUBLICA>
+   ```
+
+   Si la IP es nueva, el script muestra la huella del servidor: compararla con la del registro del sistema de la instancia (*Acciones → Supervisar y solucionar problemas → Obtener registro del sistema*, línea ED25519) antes de confirmar.
+5. Jupyter queda en `http://127.0.0.1:18888/?token=<JUPYTER_TOKEN>` (el token está en el `.env` del servidor) y PostgreSQL en `127.0.0.1:15432`. Para el editor remoto: `ssh observatorio-aws`.
+
+**Apagar:** cerrar los túneles con `Ctrl+C`, cerrar las sesiones del servidor y detener la instancia (*Estado de la instancia → Detener instancia*; nunca *Terminar*, que borra la instancia y su disco).
+
 ## Estructura
 | Ruta | Contenido |
 |---|---|
@@ -75,8 +131,11 @@ docker compose up -d --build jupyter
 | `compose.yaml` | Servicio `jupyter`, publicado solo en `127.0.0.1:8888`, unido a la red externa del Observatorio |
 | `compose.aws.yaml` | Despliegue autónomo para el servidor de AWS: PostgreSQL 17 con volumen propio y Jupyter, ambos solo en `127.0.0.1`. Uso: `docker compose -f compose.aws.yaml up -d --build` |
 | `notebooks/01_pruebas_conexion.ipynb` | Pruebas de conexión y exploración de esquemas |
-| `notebooks/dashboard_sismico.ipynb` | EDA, limpieza, KPIs, dashboard y exportación |
-| `notebooks/dashboard_sismico_historico.html` | Dashboard exportado con el histórico de 2025 (necesita internet para cargar Plotly desde CDN). La versión `_live` se genera al ejecutar con `ORIGEN = "live"` y no se versiona |
+| `notebooks/dashboard_sismico.ipynb` | EDA, limpieza, KPIs, generación del dashboard y exportación |
+| `notebooks/dashboard_plantilla.html` | Plantilla del dashboard (diseño, estilos y gráficas); el cuaderno le inserta los datos |
+| `notebooks/dashboard_sismico_historico.html` | Dashboard exportado con el histórico de 2025 (necesita internet para cargar Plotly.js, d3-geo, topojson y el mapa base desde CDN). La versión `_live` se genera al ejecutar con `ORIGEN = "live"` y no se versiona |
+| `scripts/conectar.sh` | Script Bash que comprueba la huella del servidor y abre los túneles a Jupyter (18888) y PostgreSQL (15432) |
+| `scripts/actualizar-ip.sh` | Script Bash que escribe la IP pública nueva de la instancia en `~/.ssh/config` |
 | `ssh/config.example` | Plantilla de `~/.ssh/config` con el atajo a la EC2 y los túneles a Jupyter y PostgreSQL (sin IP ni clave reales) |
 | `sql/01_usuario_solo_lectura.sql` | Opcional: usuario con permisos solo de lectura |
 | `sql/02_usuario_solo_lectura_aws.sql` | Usuario de solo lectura para el servidor de AWS (esquemas `historico` y `geo`, contraseña por variable de psql) |
