@@ -1,7 +1,8 @@
 # Plantilla para ~/.ssh/config (en Windows: C:\Users\<usuario>\.ssh\config).
 # Sustituir los valores entre < > y NO subir el archivo real ni la clave .pem.
 # La IP pública de la EC2 cambia cada vez que se detiene y se arranca la instancia:
-# hay que actualizar HostName en los dos bloques.
+# hay que actualizar HostName en los dos bloques; lo hace scripts/actualizar-ip.sh
+# (los túneles también pueden abrirse con scripts/conectar.sh, que además verifica la huella).
 
 # Acceso normal y editor remoto (VS Code con la extensión Remote - SSH):
 #   ssh observatorio-aws

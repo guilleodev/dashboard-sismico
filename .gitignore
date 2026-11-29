@@ -12,3 +12,6 @@ __pycache__/
 
 # Salida del dashboard con datos en directo: es una fotografía que se queda obsoleta
 notebooks/dashboard_sismico_live.html
+
+# Memoria personal (apuntes propios, no forman parte del repositorio)
+docs/memoria_personal_NO_SUBIR.md
