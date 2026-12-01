@@ -2,7 +2,7 @@
 
 ## 1. Resumen
 
-Dashboard Sísmico es un entorno de análisis y visualización de terremotos. Un contenedor Jupyter lee la base de datos PostgreSQL del Observatorio Sísmico (proyecto aparte que recoge eventos de USGS y EMSC) y genera un dashboard interactivo (filtros, mapa con globo 3D, gráficas y tabla) en un único HTML. El trabajo se desarrolló primero en local y después se desplegó en una instancia de AWS, a la que se accede de forma remota y segura mediante SSH, sin exponer ningún servicio a Internet.
+Dashboard Sísmico es un entorno de análisis y visualización de terremotos. Un contenedor Jupyter lee la base de datos PostgreSQL del Observatorio Sísmico (proyecto aparte que recoge eventos de USGS y EMSC) y genera un dashboard interactivo (filtros, mapa plano o globo, indicadores y gráficas) en un único HTML que cabe en una pantalla y también funciona en móvil. El trabajo se desarrolló primero en local y después se desplegó en una instancia de AWS, a la que se accede de forma remota y segura mediante SSH, sin exponer ningún servicio a Internet. El HTML resultante está publicado como página estática en Netlify (https://dashboard-sismico.netlify.app/).
 
 **Resultado:** el mismo cuaderno de análisis se ejecuta contra la base local y contra la base alojada en AWS, con idénticos resultados (18.302 eventos del catálogo de 2025).
 
@@ -13,7 +13,7 @@ Dashboard Sísmico es un entorno de análisis y visualización de terremotos. Un
 | 3 | AWS: instancia EC2 y acceso SSH seguro | Completada |
 | 4 | AWS: Docker, PostgreSQL con datos y Jupyter | Completada |
 | 5 | Trabajo remoto: túneles SSH y editor remoto | Completada |
-| 6 | Automatización (scripts Bash), documentación y rediseño del dashboard | Completada (extras opcionales pendientes de confirmar) |
+| 6 | Automatización (scripts Bash), documentación, rediseño del dashboard y publicación en Netlify | Completada (VPN y generación de la clave en el script, pendientes de confirmar con el profesor) |
 
 ## 2. Arquitectura
 
@@ -57,20 +57,29 @@ Principios de diseño:
 - Extracción con `ORIGEN` configurable: `historico` (catálogo USGS de 2025, magnitud ≥ 4, 18.302 eventos) o `live` (flujo USGS + EMSC en tiempo real, excluyendo eventos retirados). Los orígenes no se mezclan porque pueden contener el mismo terremoto con identificadores distintos.
 - Conexión con sesión de solo lectura y unión con `geo.pais` para mostrar el nombre del país.
 - Análisis exploratorio, validaciones (identificadores únicos, coordenadas válidas, nulos) y KPIs.
-- Dashboard interactivo generado a partir de una plantilla HTML (`notebooks/dashboard_plantilla.html`) a la que el cuaderno inserta los datos ya limpios. Tema oscuro con la paleta de la web del Observatorio y diseño adaptable a móvil. Incluye animaciones continuas (pulsos sobre los mayores terremotos, barrido de radar, giro del globo en reposo, reloj UTC y sismógrafo en la barra, contadores que se animan al filtrar).
-- Cuadro de mando que cabe en una sola pantalla (sin scroll en 1280×720 o más), con panel lateral de filtros que muestran el peso de cada opción: magnitud mínima, clases de profundidad (las mismas que usa la web del Observatorio), mes y país. Se aplican a todo a la vez y se cruzan entre sí.
-- Seis indicadores con contexto y variación frente al total cuando hay filtros activos, y un resumen automático en una frase con los datos filtrados (volumen, mayor evento, probables réplicas, país dominante y reparto por profundidad).
-- Mapa propio dibujado en canvas (plano Natural Earth o globo 3D) que mueve los 18.302 puntos con fluidez, con zoom, arrastre, tarjeta de detalle y reproducción temporal del periodo. El resto de visuales: ranking de países, mayores terremotos, actividad diaria por magnitud (con selección de periodo), relación frecuencia–magnitud de Gutenberg–Richter con estimación del valor b y magnitud frente a profundidad.
-- Página «Eventos» con la tabla completa, búsqueda y ordenación, como alternativa accesible a las gráficas. Conclusiones generadas con los valores reales.
-- Exportación a `notebooks/dashboard_sismico_historico.html`, un único archivo (≈ 1,4 MB) que lleva los datos dentro y carga Plotly.js, d3-geo, topojson y el mapa base desde CDN.
+- Dashboard interactivo generado a partir de una plantilla HTML (`notebooks/dashboard_plantilla.html`) a la que el cuaderno inserta los datos ya limpios. Tema oscuro con la paleta de la web del Observatorio. Un criterio de diseño guía todo (principios de Stephen Few): cabe en una sola pantalla, sin decoración que no informe, un solo color de énfasis y gris para el contexto. Solo se mueve lo que informa (parpadeo al cambiar un valor, anillos sobre los terremotos de M ≥ 7) y todo se desactiva con la preferencia «reducir movimiento».
+- Panel lateral de filtros con barras que muestran el peso de cada opción: magnitud mínima, franjas de profundidad, mes y país (con buscador). Se aplican a todo a la vez y se cruzan entre sí. El botón «Restablecer filtros» está arriba y muestra cuántos hay activos.
+- Seis indicadores con contexto, una minigráfica mensual y, con filtros activos, su variación frente al total: eventos, magnitud máxima, eventos de M ≥ 5, eventos por día (con mediana y máximo), profundidad mediana y grandes terremotos (M ≥ 7). Debajo, un resumen automático en una o dos frases con los datos filtrados.
+- Mapa propio dibujado en canvas (plano Natural Earth o globo) con el **color = profundidad** (naranja, verde azulado y violeta, paleta validada para daltonismo) y el **tamaño = magnitud**, capa opcional de densidad (celdas hexagonales), zoom, arrastre, ficha del terremoto y reproducción temporal del periodo. **Al filtrar por país, mes, magnitud o profundidad, el mapa se encuadra solo en la zona donde caen los eventos**, tanto en el plano como en el globo. Al pulsar un terremoto o una zona se acerca y se destaca.
+- Gráficas, cada una con un título que cuenta el mensaje y una línea que explica qué se ve: mayores terremotos; actividad por día o semana (con los M ≥ 7 marcados y la mediana; arrastrar o tocar filtra un periodo); magnitud frente a profundidad; y zonas más activas (cuadrículas de 8° con su entorno, incluidas las del mar, que el filtro de país no cubre).
+- Un panel «Acerca de» (se abre pulsando el logo y el nombre de la autoría) con qué es el dashboard, de dónde vienen los datos, sus límites y los enlaces al repositorio del Observatorio y al GitHub de la autoría. El logo va incrustado: el HTML sigue siendo un único archivo.
+- **Móvil y táctil:** la página se apila, los filtros pasan a un cajón, el mapa admite pellizco con dos dedos y un modo «mover con un dedo» para no atrapar el scroll, y las gráficas no bloquean el desplazamiento.
+- Conclusiones generadas con los valores reales.
+- Exportación a `notebooks/dashboard_sismico_historico.html`, un único archivo (≈ 1,4 MB, con el logo y los datos dentro) que lleva los datos dentro y carga Plotly.js, d3-geo, topojson y el mapa base desde CDN.
 
 **Resultados del histórico 2025:** 18.302 eventos; magnitud máxima 8,8 (península de Kamchatka, 29/07/2025) y media 4,51; 2.129 eventos de magnitud ≥ 5; profundidad media 72,4 km y mediana 20,9 km; 87 países identificados; mes de mayor actividad: julio, por las réplicas del terremoto de Kamchatka.
 
 **Limitaciones de los datos**
 - El histórico es un catálogo de magnitud ≥ 4, no completo.
-- Solo el 21,6 % de los eventos tiene país asignado; el ranking se calcula sobre ese subconjunto.
+- Solo el 21,6 % de los eventos tiene país asignado (el resto está en el mar): el filtro de país solo cubre ese subconjunto. Por eso las «zonas más activas» se calculan con todos los eventos.
 - Conviven tipos de magnitud (`mb`, `mww`, `ml`…) no estrictamente comparables.
 - Las fechas están en UTC y el HTML exportado es una instantánea que no se actualiza solo.
+
+**Verificación del dashboard**
+- Se probó en el navegador a 1440×900 y 1280×760 (sin scroll), en móvil 375×812, apaisado 812×375 y tableta 768×1024 (sin desbordes horizontales y sin errores en la consola).
+- **Rendimiento del mapa:** al arrastrar con los 18.302 puntos, la mediana por fotograma bajó de unos 52 ms a unos 15 ms en el plano y de 22 ms a unos 10 ms en el globo. Mientras se arrastra el plano se dibujan menos puntos pequeños; siguen siendo círculos y al soltar vuelve la imagen completa.
+- **Daltonismo:** las tres franjas de profundidad se pasaron por un validador de paletas categóricas (separación para visión normal y para daltónicos, contraste con el fondo). La paleta anterior (cian, azul y violeta) no lo superaba.
+- El HTML oficial coincide con la plantilla más los datos del cuaderno (comprobado: mismos 18.302 eventos y mismo contenido salvo la fecha de generación).
 
 ## 5. Fase 3 · AWS: instancia y acceso seguro
 
@@ -156,15 +165,16 @@ El trabajo se realizó desde la consola web de AWS (entorno AWS Academy Learner 
 
 **Hecho (IP).** `scripts/actualizar-ip.sh` escribe la IP pública nueva en los bloques `observatorio-aws` y `observatorio-tunel` de `~/.ssh/config`, con copia de seguridad, porque la IP cambia en cada arranque de la instancia. El flujo para retomar el trabajo (iniciar la instancia, actualizar la IP, abrir los túneles) y para apagarlo está documentado en el README.
 
-**Hecho (dashboard).** Se rehízo en una plantilla HTML de una sola pantalla (ver fase 2): filtros laterales, indicadores con variación, resumen automático, mapa propio en canvas sin retardos, reproducción temporal y animaciones continuas de panel en funcionamiento (pulsos sobre los grandes terremotos, barrido de radar, giro automático del globo, reloj UTC y sismógrafo). Las animaciones se desactivan con la preferencia del sistema «reducir movimiento».
+**Hecho (dashboard).** Se rehízo en una plantilla HTML de una sola pantalla (ver fase 2) y se refinó con los principios de diseño de dashboards de Stephen Few: mapa con color por profundidad y encuadre automático al filtrar, indicadores con contexto, gráficas con título-mensaje y explicación, zonas más activas, panel «Acerca de» con la autoría y adaptación a móvil.
+
+**Hecho (publicación).** El HTML se publicó como página estática en Netlify, en un sitio propio (https://dashboard-sismico.netlify.app/), con dos archivos: `index.html` (el dashboard) y `cuaderno.html` (el cuaderno ejecutado exportado a HTML, con su código y sus resultados y sin credenciales). Desde el panel «Acerca de» del dashboard hay una tarjeta-botón destacada que enlaza al cuaderno, de modo que basta una sola URL para ver el resultado y cómo se obtuvo. No hace falta tener nada encendido (ni Docker ni AWS) para verlo. Para actualizarlo: volver a ejecutar el cuaderno, exportarlo a HTML y arrastrar la carpeta con los dos archivos a la sección *Deploys* de ese sitio.
 
 **Pendiente (opcional, a la espera de confirmar el alcance).**
 
 - Generar la clave en local e instalar la pública desde el propio script.
 - **VPN: no implementada.** La superficie expuesta ya es mínima (solo el puerto 22, solo desde una IP) y una VPN propia (por ejemplo WireGuard en la propia instancia) seguiría necesitando un puerto abierto a Internet, el de la VPN, a cambio de más configuración y del riesgo de perder el acceso si falla. Queda como mejora futura: abrir solo el puerto UDP de WireGuard en el grupo de seguridad y entrar por SSH a la IP privada de la VPN.
-- Publicación del HTML estático en Netlify (sitio propio o integrado en el del Observatorio).
 - Mejoras posibles: IP elástica y una instancia con más memoria.
 
 ## 12. Conclusiones
 
-El proyecto demuestra un flujo completo: del análisis local con Docker al despliegue en la nube con acceso remoto restringido. Las decisiones clave fueron cerrar todos los puertos salvo SSH, tunelizar los servicios internos, aplicar mínimo privilegio en base de datos y repositorio, y verificar cada fase con comprobaciones objetivas (recuentos idénticos, escritura rechazada, puertos solo en loopback).
+El proyecto demuestra un flujo completo: del análisis local con Docker al despliegue en la nube con acceso remoto restringido. Las decisiones clave fueron cerrar todos los puertos salvo SSH, tunelizar los servicios internos, aplicar mínimo privilegio en base de datos y repositorio, y verificar cada fase con comprobaciones objetivas (recuentos idénticos, escritura rechazada, puertos solo en loopback). El resultado visible es un dashboard publicado y consultable sin infraestructura encendida, diseñado con criterios explícitos de visualización (claridad, un solo color de énfasis, color validado para daltonismo) y usable también en móvil.
