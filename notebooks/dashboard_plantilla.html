@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b0d11">
-<title>Observatorio Sísmico Mundial · Dashboard</title>
+<title>Dashboard Sísmico · Observatorio Sísmico</title>
 <style>
 :root{
   --fondo:#0b0d11; --sup0:#101318; --sup1:#151920; --sup2:#1c212a; --sup3:#262c37;
@@ -15,6 +15,7 @@
   --c1:#0e8fa8; --c2:#22d3ee; --c3:#ecfeff;
   color-scheme:dark;
 }
+/* Roles del color: cian = selección y énfasis · blanco = lo extremo (M ≥ 7) · naranja / verde azulado / violeta = profundidad (solo profundidad) · gris = contexto */
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--fondo);color:var(--texto);font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
@@ -25,10 +26,12 @@ button,input,select{font:inherit;color:inherit}
 
 /* Estructura de pantalla completa */
 .app{display:grid;grid-template-columns:248px minmax(0,1fr);grid-template-rows:46px minmax(0,1fr);height:100vh;height:100dvh}
-.barra{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:0 14px;background:var(--sup0);border-bottom:1px solid var(--borde)}
+.barra{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:0 14px;background:var(--sup0)}
 .marca{display:flex;align-items:center;gap:10px;min-width:0}
 .logo{width:22px;height:22px;border-radius:6px;background:conic-gradient(from 210deg,var(--c1),var(--c2),var(--c3),var(--c1));flex:none}
 .marca h1{font-size:15px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.marca p a{color:var(--acento-txt);text-decoration:none;font-weight:600}
+.marca p a:hover{text-decoration:underline}
 .marca p{color:var(--texto3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tabs{display:flex;gap:2px;margin-left:8px;height:100%}
 .tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:0 14px;cursor:pointer;color:var(--texto2);font-weight:600}
@@ -41,16 +44,16 @@ button,input,select{font:inherit;color:inherit}
 .btn[hidden]{display:none}
 
 /* Panel de filtros */
-.rail{background:var(--sup0);border-right:1px solid var(--borde);padding:12px 10px;display:flex;flex-direction:column;gap:14px;overflow:auto;min-height:0}
-.rail h3{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--texto3);font-weight:700;margin:0 4px 5px}
+.rail{background:var(--sup0);padding:12px 10px;display:flex;flex-direction:column;gap:16px;overflow:auto;min-height:0}
+.rail h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--texto3);font-weight:700;margin:0 4px 5px}
 .rail .crece{display:flex;flex-direction:column;min-height:120px;flex:1 1 auto}
 .rail .crece ul{overflow:auto;flex:1 1 auto;min-height:0}
 .it{display:grid;grid-template-columns:15px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;
   padding:4px 7px;border:0;border-radius:6px;cursor:pointer;
-  background:linear-gradient(90deg,rgba(34,211,238,.13) var(--w,0%),transparent var(--w,0%));touch-action:manipulation}
-.it:hover{background:linear-gradient(90deg,rgba(34,211,238,.2) var(--w,0%),var(--sup2) var(--w,0%))}
+  background:linear-gradient(90deg,rgba(148,163,184,.10) var(--w,0%),transparent var(--w,0%));touch-action:manipulation}
+.it:hover{background:linear-gradient(90deg,rgba(148,163,184,.16) var(--w,0%),var(--sup2) var(--w,0%))}
 .it .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.it .n{color:var(--texto3);font-size:11.5px;font-variant-numeric:tabular-nums}
+.it .n{color:var(--texto3);font-size:12px;font-variant-numeric:tabular-nums}
 .it[aria-checked="true"] .tx{color:var(--acento-txt);font-weight:600}
 .cb{width:14px;height:14px;border:1.5px solid var(--borde2);border-radius:3px;display:grid;place-items:center}
 .it[role="radio"] .cb{border-radius:50%}
@@ -59,48 +62,98 @@ button,input,select{font:inherit;color:inherit}
 .it[role="checkbox"][aria-checked="true"] .cb::after{width:4px;height:7px;border-radius:0;background:none;border:solid #04121f;border-width:0 2px 2px 0;transform:rotate(40deg) translate(-1px,-1px)}
 .buscar{width:100%;background:var(--sup2);border:1px solid var(--borde2);border-radius:7px;padding:5px 9px;margin-bottom:5px}
 .meses{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-.meses button{border:1px solid var(--borde2);background:rgba(34,211,238,var(--a,.04));border-radius:6px;padding:4px 0;cursor:pointer;font-size:11.5px;color:var(--texto2);touch-action:manipulation}
-.meses button:hover{border-color:var(--acento)}
-.meses button[aria-pressed="true"]{background:var(--acento);border-color:var(--acento);color:#04121f;font-weight:700}
+.meses button{border:0;background:rgba(148,163,184,var(--a,.04));border-radius:6px;padding:4px 0;cursor:pointer;font-size:12px;color:var(--texto2);touch-action:manipulation}
+.meses button:hover{outline:1px solid var(--acento)}
+.meses button[aria-pressed="true"]{background:var(--acento);color:#04121f;font-weight:700}
 .periodo{display:none;margin:6px 2px 0;width:calc(100% - 4px);justify-content:space-between}
 .periodo.on{display:flex}
 
 /* Lienzo */
-.lienzo{padding:8px;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}
-.pag{display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0}
+.lienzo{padding:10px;min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px}
+.pag{display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0}
 .pag[hidden]{display:none}
-.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;flex:none}
-.panel{background:var(--sup1);border:1px solid var(--borde);border-radius:8px;padding:9px 11px;display:flex;flex-direction:column;min-width:0;min-height:0}
+.kpis{display:grid;grid-template-columns:1.5fr repeat(5,minmax(0,1fr));gap:10px;flex:none}
+.panel{background:var(--sup1);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;min-width:0;min-height:0}
 .panel>header{display:flex;align-items:baseline;gap:8px;margin-bottom:4px;flex:none;min-width:0}
-.panel h2{font-size:12px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
-.panel .det{color:var(--texto3);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel h2{font-size:13px;font-weight:700;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.panel .det{color:var(--texto3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 100 auto}
+.sub{color:var(--texto3);font-size:12px;line-height:1.35;margin:0 0 4px;flex:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lectura{color:var(--texto2);font-size:12px;line-height:1.35;margin-top:4px;flex:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lectura:empty{display:none}
 .panel .acc{margin-left:auto;display:flex;gap:4px;flex:none}
 .graf{flex:1 1 auto;min-height:0;min-width:0;position:relative;overflow:hidden}
-.kpi{padding:8px 12px;border-left:3px solid var(--c1);gap:0;justify-content:center}
-.kpi .t{color:var(--texto2);font-size:11px;font-weight:600;letter-spacing:.02em}
+.kpi{padding:8px 12px;gap:0;justify-content:center}
+.kpi .t{color:var(--texto2);font-size:12px;font-weight:600;letter-spacing:.02em}
 .kpi .vr{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0}
 .kpi .v{font-size:25px;line-height:1.15;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi:first-child{background:var(--sup2)}
+.kpi:first-child .v{font-size:34px}
+.kpi:not(:first-child) .v{font-size:21px;font-weight:600}
 .kpi .v small{font-size:12px;color:var(--texto2);font-weight:500;margin-left:3px}
-.kpi .d{font-size:11px;color:var(--texto2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-.kpi .d i{font-style:normal;color:var(--acento-txt);margin-right:2px}
-.kpi .s{color:var(--texto3);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi .d{font-size:12px;color:var(--texto2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.kpi .d i{font-style:normal;color:var(--texto3);margin-right:2px}
+.kpi .s{color:var(--texto3);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kpi svg{display:block;margin-top:2px}
-.kpi:nth-child(2){border-left-color:var(--c2)}
-.kpi:nth-child(3){border-left-color:var(--c3)}
-.kpi:nth-child(4){border-left-color:#60a5fa}
-.kpi:nth-child(5){border-left-color:#a78bfa}
-.kpi:nth-child(6){border-left-color:#34d399}
-.narra{flex:none;flex-direction:row;align-items:center;gap:10px;padding:6px 12px;border-left:3px solid var(--acento)}
-.narra .ic{color:var(--acento-txt);font-size:14px;flex:none}
-.narra p{font-size:12px;line-height:1.35;color:var(--texto2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.narra p b{color:var(--texto);font-weight:600}
-.g2{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;flex:1 1 0;min-height:0}
+.narra{flex:none;flex-direction:row;align-items:center;gap:10px;padding:6px 12px}
+.narra p{font-size:13px;line-height:1.4;color:var(--texto);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.narra p b{color:var(--acento-txt);font-weight:700}
+.g2{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;flex:1 1 0;min-height:0}
 .g2>.panel{min-height:0}
-.m6{grid-column:span 6}.m3{grid-column:span 3}
+.m6{grid-column:span 6}.m3{grid-column:span 3}.m4{grid-column:span 4}.m8{grid-column:span 8}.m12{grid-column:span 12}
+.reset{width:100%;flex:none;border:1px solid var(--acento);background:transparent;color:var(--acento-txt);border-radius:8px;padding:9px 10px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.reset:hover{background:var(--acento-fondo)}
+.reset.on{background:var(--acento);color:#04121f}
+.reset.on:hover{filter:brightness(1.08)}
+.barra{position:relative}
+.info{position:absolute;right:12px;top:50px;z-index:60;width:min(480px,calc(100vw - 24px));max-height:calc(100vh - 64px);overflow:auto;background:var(--sup2);border:1px solid var(--borde2);border-radius:10px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:12.5px;line-height:1.45;color:var(--texto2)}
+.firma-a{position:relative;background:none;cursor:pointer;font-family:inherit;touch-action:manipulation;display:flex;align-items:center;gap:10px;border:1px solid transparent;border-radius:9px;padding:3px 9px;color:var(--texto2);font-size:12px;text-decoration:none;transition:background .2s,border-color .2s,color .2s}
+.firma-a img{display:block;height:22px;width:auto;transition:filter .25s,transform .25s}
+.firma-f{color:var(--acento-txt);font-size:15px;transition:transform .2s}
+.firma-a::after{content:"Acerca de este dashboard";position:absolute;right:0;top:100%;margin-top:8px;padding:5px 10px;border-radius:7px;background:var(--sup3);border:1px solid var(--borde2);color:var(--texto);font-size:12px;white-space:nowrap;opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .2s,transform .2s;z-index:70}
+.firma-a:hover,.firma-a:focus-visible,.firma-a[aria-expanded="true"]{background:var(--sup2);border-color:var(--acento);color:var(--texto)}
+.firma-a:hover img,.firma-a:focus-visible img,.firma-a[aria-expanded="true"] img{filter:drop-shadow(0 0 7px rgba(34,211,238,.8)) brightness(1.15);transform:scale(1.06)}
+.firma-a:hover .firma-f,.firma-a:focus-visible .firma-f{transform:scale(1.2)}
+.firma-a:hover::after,.firma-a:focus-visible::after{opacity:1;transform:none}
+.firma-a[aria-expanded="true"]::after{opacity:0}
+@media (max-width:1250px){.firma-n{display:none}}
+.cr-logos{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:12px;margin-top:12px;margin-bottom:8px;border-top:1px solid var(--borde2)}
+.cr-logos a{display:block;border-radius:6px;transition:filter .25s}
+.cr-logos a:hover{filter:drop-shadow(0 0 6px rgba(34,211,238,.7))}
+.cr-tit{font-size:15px;color:var(--texto);margin:0 0 2px}
+.info a{color:var(--acento-txt)}
+.info a.cr-cuad{display:flex;align-items:center;gap:12px;margin:6px 0 2px;padding:12px 14px;border:1px solid var(--acento);border-radius:11px;background:linear-gradient(135deg,rgba(34,211,238,.2),rgba(34,211,238,.06));color:var(--texto);text-decoration:none;box-shadow:0 0 0 0 rgba(34,211,238,0);transition:transform .2s,box-shadow .2s,background .2s}
+.info a.cr-cuad:hover,.info a.cr-cuad:focus-visible{transform:translateY(-1px);box-shadow:0 8px 22px rgba(34,211,238,.28);background:linear-gradient(135deg,rgba(34,211,238,.34),rgba(34,211,238,.12))}
+.cr-cuad .ic{flex:none;width:38px;height:38px;border-radius:9px;display:grid;place-items:center;background:var(--acento);color:#04121f}
+.cr-cuad .tx{display:grid;gap:1px;min-width:0}
+.cr-cuad b{font-size:14.5px;color:var(--texto)}
+.cr-cuad .t{font-size:12.5px;color:var(--texto2)}
+.cr-cuad .fl{margin-left:auto;font-size:20px;color:var(--acento-txt);transition:transform .2s}
+.cr-cuad:hover .fl{transform:translate(3px,-3px)}
+.info p{margin:0}
+.cr-logos .cr-a{height:26px;width:auto}
+.cr-logos .cr-c{height:38px;width:auto;filter:brightness(1.35) saturate(1.1)}
+.cr-eyebrow{font-size:11px;letter-spacing:.12em;color:var(--acento-txt);font-weight:700;margin:0}
+.cr-autor{font-size:15px;font-weight:700;color:var(--texto);margin:2px 0 0}
+.cr-proy{margin:2px 0 0}
+.cr-enl{margin-top:8px!important;font-weight:600}
+.info h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--texto3);margin:10px 0 4px}
+.info ul{list-style:disc;padding-left:18px;margin-top:6px}
+.info[hidden]{display:none}
+.nota-rail{color:var(--texto3);font-size:12px;margin:0 4px 6px}
 .seg{display:flex;gap:2px;background:var(--sup2);padding:2px;border-radius:7px}
-.seg button{border:0;background:none;padding:2px 9px;border-radius:5px;cursor:pointer;font-size:11.5px;color:var(--texto2)}
+.seg button{border:0;background:none;padding:2px 9px;border-radius:5px;cursor:pointer;font-size:12px;color:var(--texto2)}
+.seg button{display:inline-flex;align-items:center;gap:6px}
+.seg svg{width:16px;height:12px;flex:none}
+.seg.grande{padding:3px;gap:3px;border:1px solid var(--borde2);background:var(--sup0);border-radius:10px}
+.seg.grande button{padding:5px 14px;font-size:13px;font-weight:600;border-radius:7px}
+.seg.grande button[aria-pressed="true"]{background:var(--acento);color:#04121f}
+.seg.grande button[aria-pressed="false"]:hover{background:var(--sup3);color:var(--texto)}
+.seg.chico button{padding:3px 9px}
 .seg button[aria-pressed="true"]{background:var(--acento-fondo);color:var(--acento-txt);font-weight:600}
-.leyenda{display:flex;align-items:center;gap:6px;color:var(--texto3);font-size:11px;margin-bottom:2px;flex:none}
+.leyenda{display:flex;align-items:center;gap:6px;color:var(--texto3);font-size:12px;margin-bottom:2px;flex:none}
+.leyenda{gap:12px;flex-wrap:wrap}
+.sw{display:inline-flex;align-items:center;gap:5px}
+.sw i{width:9px;height:9px;border-radius:50%;display:inline-block}
 .grad{width:90px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c1),var(--c2) 50%,var(--c3))}
 .vacio{display:flex;align-items:center;justify-content:center;height:100%;color:var(--texto3);text-align:center}
 
@@ -111,43 +164,54 @@ button,input,select{font:inherit;color:inherit}
 .zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:3px}
 .zoom button{width:26px;height:26px;border:1px solid var(--borde2);background:rgba(21,25,32,.9);border-radius:6px;cursor:pointer;font-size:14px;line-height:1;color:var(--texto2)}
 .zoom button:hover{background:var(--sup3);color:var(--texto)}
-#tip{position:absolute;pointer-events:none;background:rgba(28,33,42,.96);border:1px solid var(--borde2);border-radius:7px;padding:6px 9px;font-size:11.5px;line-height:1.35;max-width:260px;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#tip{position:absolute;pointer-events:none;background:rgba(28,33,42,.96);border:1px solid var(--borde2);border-radius:7px;padding:6px 9px;font-size:12px;line-height:1.35;max-width:260px;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 #tip b{color:var(--acento-txt)}
-#sel{position:absolute;left:8px;top:8px;background:rgba(21,25,32,.94);border:1px solid var(--acento);border-radius:9px;padding:8px 28px 8px 10px;max-width:250px;font-size:11.5px;line-height:1.35;z-index:4}
+#sel{position:absolute;left:8px;top:8px;background:rgba(21,25,32,.94);border:1px solid var(--acento);border-radius:9px;padding:10px 28px 10px 10px;max-width:285px;font-size:12px;line-height:1.35;z-index:4}
 #sel b{font-size:13px}
 #sel .x{position:absolute;right:5px;top:4px;border:0;background:none;color:var(--texto2);cursor:pointer;font-size:13px}
 #sel[hidden],#tip[hidden]{display:none}
-.nota-mapa{position:absolute;left:8px;bottom:6px;color:var(--texto3);font-size:11px}
+.zona-tag{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;max-width:calc(100% - 120px);background:rgba(21,25,32,.95);border:1px solid var(--c3);border-radius:999px;padding:4px 6px 4px 12px;font-size:12px;z-index:4;white-space:nowrap}
+.zona-tag[hidden]{display:none}
+.zona-tag .zt-l{color:var(--texto3)}
+.zona-tag b{overflow:hidden;text-overflow:ellipsis}
+.zona-tag #zt-c{color:var(--texto2)}
+.zona-tag button{border:0;background:var(--sup3);color:var(--texto);width:20px;height:20px;border-radius:50%;cursor:pointer;line-height:1;font-size:11px}
+.sel-c{display:flex;gap:9px;align-items:center;margin-bottom:6px}
+.sel-m{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#04121f;font-weight:700;font-size:14px}
+.sel-f{color:var(--texto3)}
+.sel-d{color:var(--texto2)}
+.sel-r{margin-top:6px;padding-top:6px;border-top:1px solid var(--borde2);color:var(--texto)}
+.nota-mapa{position:absolute;left:8px;bottom:6px;color:var(--texto3);font-size:12px}
 .reprod{display:flex;align-items:center;gap:8px;margin-top:6px;flex:none}
 .reprod .btn{padding:3px 10px;min-width:34px}
 .reprod input[type=range]{flex:1 1 auto;min-width:60px;accent-color:var(--acento)}
-.reprod select{background:var(--sup2);border:1px solid var(--borde2);border-radius:6px;padding:2px 4px;font-size:11.5px}
-.reprod .tc{color:var(--texto2);font-size:11.5px;min-width:150px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.cursor{position:absolute;width:0;border-left:2px solid #fbbf24;pointer-events:none;z-index:3;box-shadow:0 0 8px rgba(251,191,36,.6)}
+.reprod select{background:var(--sup2);border:1px solid var(--borde2);border-radius:6px;padding:2px 4px;font-size:12px}
+.reprod .tc{color:var(--texto2);font-size:12px;min-width:150px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cursor{position:absolute;width:0;border-left:2px solid #ecfeff;pointer-events:none;z-index:3;}
 
 /* Mayores */
 .mayores{overflow:auto;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:2px}
 .mayores button{width:100%;text-align:left;display:grid;grid-template-columns:34px 1fr;gap:9px;align-items:center;padding:4px 6px;border:1px solid transparent;border-radius:7px;background:none;cursor:pointer}
 .mayores button:hover{background:var(--sup2)}
 .mayores button[aria-pressed="true"]{background:var(--acento-fondo);border-color:var(--acento)}
-.mag{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12.5px;color:#04121f;font-variant-numeric:tabular-nums}
+.mag{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#04121f;font-variant-numeric:tabular-nums}
 .mayores .l1{font-weight:600;line-height:1.2;font-size:12px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.mayores .l2{color:var(--texto3);font-size:11px;margin-top:1px}
+.mayores .l2{color:var(--texto3);font-size:12px;margin-top:1px}
 
 /* Tabla */
 .tabla-barra{display:flex;gap:10px;align-items:center;margin-bottom:8px;flex:none}
 .tabla-barra .buscar{max-width:320px;margin:0}
 .scroll{overflow:auto;flex:1 1 auto;min-height:0;border:1px solid var(--borde);border-radius:7px}
-table{width:100%;border-collapse:collapse;font-size:12.5px}
+table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:7px 12px;text-align:left;white-space:nowrap}
 td.lugar{white-space:normal;min-width:260px}
-th{position:sticky;top:0;background:var(--sup2);color:var(--texto2);font-weight:600;font-size:11.5px;cursor:pointer;user-select:none}
+th{position:sticky;top:0;background:var(--sup2);color:var(--texto2);font-weight:600;font-size:12px;cursor:pointer;user-select:none}
 th[aria-sort]{color:var(--acento-txt)}
 tbody tr{border-top:1px solid var(--borde)}
 tbody tr:hover{background:var(--sup2)}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .pie-tabla{display:flex;justify-content:center;gap:10px;padding-top:8px;align-items:center;flex:none}
-.notas{color:var(--texto3);font-size:11px;margin-top:8px;flex:none}
+.notas{color:var(--texto3);font-size:12px;margin-top:8px;flex:none}
 
 /* Pantallas pequeñas o bajas: la página se desplaza y todo se apila */
 @media (max-width:1100px),(max-height:640px){
@@ -165,7 +229,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   .g2{display:flex;flex-direction:column;flex:none}
   .g2>.panel{height:320px}
   .g2>.panel.mapa-p{height:400px}
-  .m6,.m3{grid-column:auto}
+  .m6,.m3,.m4,.m8,.m12{grid-column:auto}
   .panel.tabla{height:70vh}
 }
 @media (max-width:720px){
@@ -175,82 +239,111 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   .g2>.panel.mapa-p{height:380px}
   .barra{gap:10px}
   .cuenta{margin-left:0;width:100%;justify-content:space-between}
-  .reprod .tc{min-width:0;font-size:11px}
+  .reprod .tc{min-width:0;font-size:12px}
   .reprod select{display:none}
 }
 @media (min-width:1101px) and (max-height:780px){
   .narra p{-webkit-line-clamp:1}
   .narra{padding-block:4px}
 }
-/* Animaciones continuas: dan sensación de panel en funcionamiento */
-.logo{animation:giro 14s linear infinite}
-@keyframes giro{to{transform:rotate(360deg)}}
-.barra{position:relative}
-.barra::after{content:"";position:absolute;left:0;bottom:-1px;height:1px;width:22%;background:linear-gradient(90deg,transparent,var(--acento),transparent);animation:barrido 7s ease-in-out infinite}
-@keyframes barrido{0%{left:-22%}100%{left:100%}}
-.vivo{display:flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.06em;color:var(--texto2);white-space:nowrap}
-.vivo .pt{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:latido 1.8s ease-out infinite}
-@keyframes latido{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}70%,100%{box-shadow:0 0 0 8px rgba(52,211,153,0)}}
-.vivo b{color:var(--texto);font-weight:600;font-variant-numeric:tabular-nums}
-#sismo{display:block;width:120px;height:24px;flex:none}
-.narra .ic{animation:respira 3.2s ease-in-out infinite}
-@keyframes respira{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
+/* Criterio de diseño (Few): solo se mueve lo que informa (parpadeo al cambiar un valor, anillos de los grandes terremotos). */
 .kpi .v.tick{animation:tick .7s ease-out}
-@keyframes tick{0%{color:var(--acento-txt);text-shadow:0 0 14px rgba(34,211,238,.8)}100%{color:inherit;text-shadow:none}}
-.panel{animation:entra .55s ease-out both}
-.kpis>.panel:nth-child(2){animation-delay:.05s}.kpis>.panel:nth-child(3){animation-delay:.1s}.kpis>.panel:nth-child(4){animation-delay:.15s}.kpis>.panel:nth-child(5){animation-delay:.2s}.kpis>.panel:nth-child(6){animation-delay:.25s}
-.g2>.panel:nth-child(2){animation-delay:.1s}.g2>.panel:nth-child(3){animation-delay:.2s}
-@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes tick{0%{color:var(--acento-txt)}100%{color:inherit}}
 #cv2{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-.kpi::before{content:"";position:absolute;inset:0;border-radius:8px;pointer-events:none;background:linear-gradient(100deg,transparent 40%,rgba(34,211,238,.07) 50%,transparent 60%);background-size:250% 100%;animation:brillo 9s linear infinite}
-.kpi{position:relative}
-@keyframes brillo{0%{background-position:150% 0}100%{background-position:-100% 0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-@media (max-width:720px){#sismo{display:none}}
+/* ---------- Móvil y táctil ---------- */
+.filtros-m,.rail-cab,.z-mov,.hint-tactil{display:none}
+.nf-b{background:var(--acento);color:#04121f;border-radius:999px;padding:0 6px;font-size:12px;font-weight:700;margin-left:6px}
+.nf-b[hidden]{display:none}
+.hint-tactil{position:absolute;left:8px;bottom:8px;right:56px;font-size:12px;color:var(--texto2);background:rgba(10,14,19,.8);padding:4px 8px;border-radius:6px;pointer-events:none;transition:opacity .6s;z-index:3}
+.hint-tactil.fuera{opacity:0}
+.z-mov[aria-pressed="true"]{background:var(--acento)!important;color:#04121f!important}
+@media (max-width:1100px),(max-height:640px){
+  .filtros-m{display:inline-flex;align-items:center;border-color:var(--acento);color:var(--acento-txt);font-weight:700;padding:6px 12px;font-size:13px}
+  .rail{display:none}
+  .rail.abierto{display:flex;flex-direction:column;gap:14px;position:fixed;inset:0;z-index:200;overflow:auto;padding:0 14px 28px;border:0;background:var(--sup0)}
+  .rail.abierto .crece{min-height:0;flex:none}
+  .rail.abierto .crece ul{max-height:none;overflow:visible}
+  .rail-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:2;background:var(--sup0);padding:12px 0 10px}
+  .rail-cab strong{font-size:16px}
+  .cierra-f{background:var(--acento);color:#04121f;font-weight:700;border-color:var(--acento);padding:8px 14px;font-size:13px}
+  .g2>.panel.mapa-p .graf{min-height:260px}
+}
+@media (max-width:720px){
+  .barra{gap:8px 10px;padding:6px 12px}
+  .cuenta{display:contents}
+  .marca{flex:1 1 calc(100% - 165px);min-width:0;order:1}
+  .firma-a{order:2;padding:3px 6px;flex:none}
+  .cuenta>span{order:3;flex:1 1 calc(100% - 115px);font-size:13px}
+  .filtros-m{order:4;flex:none}
+  .kpi:first-child{grid-column:1/-1}
+  .narra p{-webkit-line-clamp:3}
+  .g2>.panel.act{height:390px}
+  .g2>.panel.mapa-p{height:auto}
+  .g2>.panel.mapa-p .graf{flex:none;height:min(58vh,440px)}
+  .panel>header{flex-wrap:wrap;row-gap:6px}
+  .panel>header .acc{margin-left:0;width:100%;justify-content:space-between;flex-wrap:wrap;gap:6px}
+  .info{position:fixed;left:10px;right:10px;top:64px;width:auto;max-height:calc(100dvh - 80px)}
+  #sel{max-width:calc(100% - 64px)}
+  .zona-tag{max-width:calc(100% - 64px)}
+}
+@media (pointer:coarse){
+  #g-mapa{touch-action:pan-y}
+  #g-mapa.mapa-activo{touch-action:none;box-shadow:inset 0 0 0 2px var(--acento)}
+  .z-mov,.hint-tactil{display:block}
+  .zoom button{width:40px;height:40px;font-size:18px}
+  .seg button{min-height:34px}
+  .seg.grande button{padding:7px 14px}
+  .it{padding:9px 8px}
+  .meses button{padding:10px 0}
+  .reset,.btn{min-height:38px}
+  .reprod .btn{min-width:44px}
+  .firma-a::after{display:none}
+}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="barra">
-    <div class="marca"><span class="logo" aria-hidden="true"></span><div><h1>Observatorio Sísmico Mundial</h1><p id="sub"></p></div></div>
-    <div class="tabs" role="tablist" aria-label="Páginas">
-      <button role="tab" id="t-res" aria-selected="true" aria-controls="pg-res" type="button">Resumen</button>
-      <button role="tab" id="t-eve" aria-selected="false" aria-controls="pg-eve" type="button">Eventos</button>
-    </div>
-    <div class="vivo" aria-hidden="true"><span class="pt"></span><span>UTC <b id="reloj">--:--:--</b></span><canvas id="sismo" width="240" height="48"></canvas></div>
-    <div class="cuenta" aria-live="polite"><span><strong id="n-vis"></strong> de <strong id="n-tot"></strong> eventos</span>
-      <button class="btn" id="reset" type="button">Restablecer filtros</button></div>
+    <div class="marca"><span class="logo" aria-hidden="true"></span><div><h1>Dashboard Sísmico</h1><p id="sub"></p></div></div>
+    <div class="cuenta"><span aria-live="polite"><strong id="n-vis"></strong> de <strong id="n-tot"></strong> eventos</span>
+      <button class="btn filtros-m" id="abre-filtros" type="button" aria-expanded="false" aria-controls="rail">☰ Filtros<span class="nf-b" id="nf-b" hidden></span></button>
+      <button class="firma-a" id="info" type="button" aria-expanded="false" aria-controls="info-p" title="Acerca de este dashboard"><img id="logo-a" alt="guilleodev" width="104" height="22"><span class="firma-n" translate="no">Guillermo Redondo Camacho</span><span class="firma-f" aria-hidden="true">ⓘ</span></button></div>
+    <div class="info" id="info-p" hidden></div>
   </div>
 
-  <aside class="rail" aria-label="Filtros">
+  <aside class="rail" id="rail" aria-label="Filtros">
+    <div class="rail-cab"><strong>Filtros</strong><button class="btn cierra-f" id="cierra-filtros" type="button">Ver <span id="n-vis2"></span> eventos</button></div>
+    <button class="reset" id="reset" type="button"><span id="reset-t">Restablecer filtros</span></button>
     <section><h3 id="h-mag">Magnitud mínima</h3><ul id="s-mag" role="radiogroup" aria-labelledby="h-mag"></ul></section>
     <section><h3 id="h-prof">Profundidad</h3><ul id="s-prof" role="group" aria-labelledby="h-prof"></ul></section>
     <section><h3>Mes</h3><div class="meses" id="s-mes"></div>
       <button class="btn periodo" id="s-periodo" type="button" title="Quitar el filtro de periodo"></button></section>
-    <section class="crece"><h3 id="h-pais">País</h3>
+    <section class="crece"><h3 id="h-pais">País</h3><p class="nota-rail" id="d-pais"></p>
       <input class="buscar" id="s-busca" type="search" placeholder="Buscar país…" aria-label="Buscar país" autocomplete="off" spellcheck="false">
       <ul id="s-pais" role="radiogroup" aria-labelledby="h-pais"></ul></section>
   </aside>
 
   <main class="lienzo">
-    <div class="pag" id="pg-res" role="tabpanel" aria-labelledby="t-res">
+    <div class="pag" id="pg-res">
       <div class="kpis">
         <section class="panel kpi" aria-label="Eventos"><span class="t">Eventos</span><div class="vr"><span class="v" id="k1"></span><span class="d" id="k1d"></span></div><span class="s" id="k1s"></span><svg id="spark" width="100%" height="14" role="img" aria-label="Eventos por mes"></svg></section>
-        <section class="panel kpi" aria-label="Magnitud máxima"><span class="t">Magnitud máxima</span><div class="vr"><span class="v" id="k2"></span><span class="d" id="k2d"></span></div><span class="s" id="k2s"></span></section>
-        <section class="panel kpi" aria-label="Eventos de magnitud 5 o más"><span class="t">Eventos de M ≥ 5</span><div class="vr"><span class="v" id="k3"></span><span class="d" id="k3d"></span></div><span class="s" id="k3s"></span></section>
-        <section class="panel kpi" aria-label="Magnitud media"><span class="t">Magnitud media</span><div class="vr"><span class="v" id="k4"></span><span class="d" id="k4d"></span></div><span class="s" id="k4s"></span></section>
-        <section class="panel kpi" aria-label="Profundidad media"><span class="t">Profundidad media</span><div class="vr"><span class="v" id="k5"></span><span class="d" id="k5d"></span></div><span class="s" id="k5s"></span></section>
-        <section class="panel kpi" aria-label="Países"><span class="t">Países con eventos</span><div class="vr"><span class="v" id="k6"></span><span class="d" id="k6d"></span></div><span class="s" id="k6s"></span></section>
+        <section class="panel kpi" aria-label="Magnitud máxima"><span class="t">Magnitud máxima</span><div class="vr"><span class="v" id="k2"></span><span class="d" id="k2d"></span></div><span class="s" id="k2s"></span><svg id="sp2" width="100%" height="14" role="img" aria-label="Evolución mensual"></svg></section>
+        <section class="panel kpi" aria-label="Eventos de magnitud 5 o más"><span class="t">Eventos de M ≥ 5</span><div class="vr"><span class="v" id="k3"></span><span class="d" id="k3d"></span></div><span class="s" id="k3s"></span><svg id="sp3" width="100%" height="14" role="img" aria-label="Evolución mensual"></svg></section>
+        <section class="panel kpi" aria-label="Eventos por día"><span class="t">Eventos por día</span><div class="vr"><span class="v" id="k4"></span><span class="d" id="k4d"></span></div><span class="s" id="k4s"></span><svg id="sp4" width="100%" height="14" role="img" aria-label="Evolución mensual"></svg></section>
+        <section class="panel kpi" aria-label="Profundidad mediana"><span class="t">Profundidad mediana</span><div class="vr"><span class="v" id="k5"></span><span class="d" id="k5d"></span></div><span class="s" id="k5s"></span><svg id="sp5" width="100%" height="14" role="img" aria-label="Evolución mensual"></svg></section>
+        <section class="panel kpi" aria-label="Grandes terremotos"><span class="t">Grandes · M ≥ 7</span><div class="vr"><span class="v" id="k6"></span><span class="d" id="k6d"></span></div><span class="s" id="k6s"></span><svg id="sp6" width="100%" height="14" role="img" aria-label="Evolución mensual"></svg></section>
       </div>
-      <section class="panel narra" aria-label="Resumen automático" aria-live="polite"><span class="ic" aria-hidden="true">◈</span><p id="narra"></p></section>
-      <div class="g2" style="flex-grow:1.55">
-        <section class="panel m6 mapa-p"><header><h2>Mapa</h2><p class="det">tamaño y color = magnitud</p>
-          <div class="acc"><div class="seg" id="f-vista"></div></div></header>
-          <div class="leyenda" aria-hidden="true"><span id="lg-min"></span><span class="grad"></span><span id="lg-max"></span></div>
+      <section class="panel narra" aria-label="Resumen automático" aria-live="polite"><p id="narra"></p></section>
+      <div class="g2" style="flex-grow:1.3">
+        <section class="panel m8 mapa-p"><header><h2>Mapa de terremotos</h2>
+          <div class="acc"><div class="seg grande" id="f-vista" role="group" aria-label="Tipo de mapa"></div><div class="seg chico" id="f-capa" role="group" aria-label="Capa del mapa"></div></div></header>
+          <div class="leyenda" id="lg" aria-hidden="true"></div>
           <div class="graf" id="g-mapa">
-            <canvas id="cv" role="img" aria-label="Mapa de los terremotos filtrados. Los mismos datos están en la lista de mayores terremotos y en la página Eventos."></canvas><canvas id="cv2" aria-hidden="true"></canvas>
-            <div class="zoom"><button type="button" id="z-in" aria-label="Acercar">+</button><button type="button" id="z-out" aria-label="Alejar">−</button><button type="button" id="z-rst" aria-label="Restablecer la vista" title="Restablecer la vista">⟲</button></div>
-            <div id="sel" hidden></div><div id="tip" hidden></div><div class="nota-mapa" id="nota-mapa"></div>
+            <canvas id="cv" role="img" aria-label="Mapa de los terremotos filtrados. Los mismos datos principales están en la lista de mayores terremotos."></canvas><canvas id="cv2" aria-hidden="true"></canvas>
+            <div class="zoom"><button type="button" id="z-in" aria-label="Acercar">+</button><button type="button" id="z-out" aria-label="Alejar">−</button><button type="button" id="z-rst" aria-label="Restablecer la vista" title="Restablecer la vista">⟲</button><button type="button" id="z-mov" class="z-mov" aria-pressed="false" aria-label="Mover el mapa con un dedo" title="Mover el mapa con un dedo">✋</button></div>
+            <div id="sel" hidden></div><div id="tip" hidden></div>
+            <div id="zona-tag" class="zona-tag" hidden><span class="zt-l">Zona</span> <b id="zt-n"></b><span id="zt-c"></span><button type="button" id="zt-x" aria-label="Quitar la zona seleccionada">✕</button></div><div class="nota-mapa" id="nota-mapa"></div><div class="hint-tactil" id="hint-t">Pellizca para acercar · ✋ mueve el mapa con un dedo</div>
           </div>
           <div class="reprod">
             <button class="btn" id="b-play" type="button" aria-label="Reproducir el periodo">▶</button>
@@ -259,32 +352,24 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
             <span class="tc" id="t-cur">Reproduce el periodo en el mapa</span>
             <button class="btn" id="b-todo" type="button" hidden>Mostrar todo</button>
           </div></section>
-        <section class="panel m3"><header><h2>Países</h2><p class="det" id="d-pais"></p></header>
-          <div class="graf" id="g-pais" role="img" aria-label="Ranking de países"></div></section>
-        <section class="panel m3"><header><h2>Mayores terremotos</h2></header>
+        <section class="panel m4"><header><h2>Mayores terremotos</h2></header>
+          <p class="sub">Los 10 de mayor magnitud con los filtros actuales. Pulsa uno para verlo en el mapa.</p>
           <div class="mayores" id="mayores"></div></section>
       </div>
       <div class="g2">
-        <section class="panel m6"><header><h2>Actividad diaria</h2><p class="det">arrastra para filtrar un periodo</p></header>
-          <div class="graf" id="g-linea" role="img" aria-label="Eventos por día"></div></section>
-        <section class="panel m3"><header><h2>Frecuencia–magnitud</h2><p class="det">Gutenberg–Richter</p></header>
-          <div class="graf" id="g-gr" role="img" aria-label="Relación frecuencia magnitud"></div></section>
-        <section class="panel m3"><header><h2>Magnitud y profundidad</h2></header>
+        <section class="panel m6 act"><header><h2 id="t-linea">Actividad</h2><p class="det">arrastra para filtrar un periodo</p>
+          <div class="acc"><div class="seg" id="f-agr"><button type="button" data-a="dia" aria-pressed="true">Día</button><button type="button" data-a="sem" aria-pressed="false">Semana</button></div></div></header>
+          <p class="sub" id="sub-linea"></p>
+          <div class="graf" id="g-linea" role="img" aria-label="Eventos por día o semana"></div></section>
+        <section class="panel m3"><header><h2 id="t-disp">Magnitud y profundidad</h2></header>
+          <p class="sub">Cada punto es un terremoto: más a la derecha, más fuerte; más abajo, más profundo.</p>
           <div class="graf" id="g-disp" role="img" aria-label="Dispersión de magnitud y profundidad"></div></section>
+        <section class="panel m3"><header><h2 id="t-zon">Zonas más activas</h2></header>
+          <p class="sub" id="sub-zon"></p>
+          <div class="graf" id="g-zon" role="img" aria-label="Zonas con más terremotos"></div></section>
       </div>
     </div>
 
-    <div class="pag" id="pg-eve" role="tabpanel" aria-labelledby="t-eve" hidden>
-      <section class="panel tabla" style="flex:1 1 auto" aria-label="Tabla de eventos">
-        <header><h2>Eventos</h2><p class="det" id="d-tabla"></p></header>
-        <div class="tabla-barra"><input type="search" class="buscar" id="busca" placeholder="Buscar lugar o país…" aria-label="Buscar por lugar o país" autocomplete="off" spellcheck="false"><span class="det" id="n-filas"></span></div>
-        <div class="scroll"><table>
-          <thead><tr id="cab-tabla"></tr></thead><tbody id="filas"></tbody></table></div>
-        <div class="pie-tabla"><button class="btn" id="mas" type="button">Mostrar más</button></div>
-        <p class="notas" id="pie"></p>
-        <p class="notas">Catálogo no completo por debajo de cierta magnitud · solo una parte de los eventos tiene país (los del mar no) · tipos de magnitud (mb, mww, ml…) no estrictamente comparables · el valor b usa solo M ≥ 4,5 y es orientativo · «réplicas» es una estimación por cercanía en el tiempo y el espacio · fechas en UTC · el HTML es una instantánea de los datos.</p>
-      </section>
-    </div>
   </main>
 </div>
 
@@ -308,12 +393,20 @@ const fechaDia = d => fecha(d * DIA);
 const claseProf = i => D.dep[i] < 70 ? 0 : D.dep[i] < 300 ? 1 : 2;
 const claseMag = m => m < 5 ? 0 : m < 6 ? 1 : 2;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const COL = { texto: '#e9ebef', texto2: '#a8adb8', texto3: '#8b93a1', rej: '#20252e', borde: '#252b35', c1: '#0e8fa8', c2: '#22d3ee', c3: '#ecfeff', sup: '#151920' };
+const COL = { texto: '#e9ebef', texto2: '#a8adb8', texto3: '#8b93a1', rej: '#20252e', borde: '#252b35', c1: '#0e8fa8', c2: '#22d3ee', c3: '#ecfeff', sup: '#151920', gris: '#566070' };
 const FUENTE = 'system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
-const PROF = [{ n: 'Superficial', r: '< 70 km', c: '#22d3ee' }, { n: 'Intermedia', r: '70 – 300 km', c: '#60a5fa' }, { n: 'Profunda', r: '≥ 300 km', c: '#a78bfa' }];
+// Profundidad (categórica, validada para daltonismo sobre fondo oscuro): naranja, verde azulado, violeta
+const PROF = [{ n: 'Superficial', r: '< 70 km', c: '#d95926' }, { n: 'Intermedia', r: '70 – 300 km', c: '#199e70' }, { n: 'Profunda', r: '≥ 300 km', c: '#9085e9' }];
 const MAGS = [{ v: -99, t: 'Todas' }, { v: 5, t: '≥ 5' }, { v: 6, t: '≥ 6' }, { v: 7, t: '≥ 7' }];
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const CFG = { responsive: true, displaylogo: false, displayModeBar: false, scrollZoom: true };
+const IC = {
+  plano: '<svg viewBox="0 0 20 14" aria-hidden="true"><rect x=".8" y=".8" width="18.4" height="12.4" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.4 .8v12.4M10 .8v12.4M14.6 .8v12.4M.8 7h18.4" stroke="currentColor" stroke-width="1" opacity=".55"/></svg>',
+  globo: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.9" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="8" cy="8" rx="3" ry="6.9" fill="none" stroke="currentColor" stroke-width="1" opacity=".6"/><path d="M1.1 8h13.8" stroke="currentColor" stroke-width="1" opacity=".6"/></svg>',
+  puntos: '<svg viewBox="0 0 16 12" aria-hidden="true"><circle cx="3" cy="3" r="1.8" fill="currentColor"/><circle cx="9.5" cy="2.5" r="1.3" fill="currentColor"/><circle cx="6.5" cy="8.5" r="2.2" fill="currentColor"/><circle cx="13" cy="8" r="1.4" fill="currentColor"/></svg>',
+  den: '<svg viewBox="0 0 16 14" aria-hidden="true"><path d="M5 1.5h6l3 5.5-3 5.5H5L2 7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>'
+};
+const TACTIL = matchMedia('(pointer:coarse)').matches;
 const reducido = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // ---------- color y tamaño por magnitud (precalculados una vez) ----------
@@ -321,7 +414,7 @@ const magLo = D.meta.magMin, magHi = Math.min(D.meta.magMax, 7);
 function mezcla(a, b, t) { const p = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)); const x = p(a), y = p(b); return '#' + x.map((v, k) => Math.round(v + (y[k] - v) * t).toString(16).padStart(2, '0')).join(''); }
 const colorT = t => t < .5 ? mezcla(COL.c1, COL.c2, t * 2) : mezcla(COL.c2, COL.c3, (t - .5) * 2);
 const colorMag = m => colorT(Math.max(0, Math.min(1, (m - magLo) / (magHi - magLo || 1))));
-const NB = 16, COLORES = Array.from({ length: NB }, (_, b) => colorT(b / (NB - 1)));
+const COLORES = PROF.map(p => p.c), DEN = Array.from({ length: 32 }, (_, b) => colorT(b / 31));
 const LAM = new Float32Array(N), SP = new Float32Array(N), CP = new Float32Array(N), XF = new Float32Array(N), YN = new Float32Array(N);
 const CI = new Uint8Array(N), RAD = new Float32Array(N), DAY = new Int32Array(N);
 for (let i = 0; i < N; i++) {
@@ -329,7 +422,7 @@ for (let i = 0; i < N; i++) {
   LAM[i] = l; SP[i] = Math.sin(p); CP[i] = Math.cos(p);
   XF[i] = 0.8707 - 0.131979 * p2 + p4 * (-0.013791 + p4 * (0.003971 * p2 - 0.001529 * p4));   // proyección Natural Earth
   YN[i] = p * (1.007226 + p2 * (0.015085 + p4 * (-0.044475 + 0.028874 * p2 - 0.005916 * p4)));
-  CI[i] = Math.min(NB - 1, Math.floor(Math.max(0, Math.min(1, (D.mag[i] - magLo) / (magHi - magLo || 1))) * NB));
+  CI[i] = claseProf(i);   // el color del mapa es la franja de profundidad; el tamaño es la magnitud
   RAD[i] = 1.35 + (Math.max(D.mag[i], 3.5) - 3.5) * 1.2;
   DAY[i] = Math.floor(D.t[i] / DIA);
 }
@@ -337,7 +430,7 @@ let dMin = Infinity, dMax = -Infinity; for (let i = 0; i < N; i++) { if (DAY[i] 
 
 // ---------- estado y filtros ----------
 const F = { magMin: -99, prof: [true, true, true], pais: -1, d0: null, d1: null, busca: '', buscaPais: '', sel: null,
-  vista: '2d', pag: 'res', orden: { col: 'mag', dir: -1 }, filas: 40 };
+  vista: '2d', capa: 'pts', agr: 'dia', pag: 'res', orden: { col: 'mag', dir: -1 }, filas: 40 };
 function pasa(i, ign) {
   if (ign !== 'mag' && D.mag[i] < F.magMin) return false;
   if (ign !== 'prof' && !F.prof[claseProf(i)]) return false;
@@ -352,10 +445,47 @@ const media = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN;
 const lugarCorto = (t, max = 34) => { if (!t) return 'ubicación desconocida'; const c = String(t).split(' of ').pop(); return c.length <= max ? c : c.slice(0, max - 1) + '…'; };
 
 // ---------- cabecera ----------
-$('#sub').textContent = `${D.meta.etiqueta} · ${D.meta.periodo} · ${D.meta.fuente}`;
-$('#pie').textContent = `${D.meta.fuente} · ${miles(N)} eventos · datos generados el ${D.meta.generado}.`;
+$('#sub').innerHTML = `<a href="https://github.com/guilleodev/observatorio-sismico" target="_blank" rel="noopener noreferrer" title="Ver el proyecto Observatorio Sísmico en GitHub">Del proyecto Observatorio Sísmico ↗</a> · ${esc(D.meta.etiqueta)} · ${esc(D.meta.periodo)} · ${esc(D.meta.fuente)}`;
+{
+  const ip = $('#info-p'), bi = $('#info');
+  const IMG_A = 'data:image/png;base64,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', IMG_C = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAANoAAABQCAYAAAB/NmtlAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAEnQAABJ0Ad5mH3gAADfXSURBVHhe7X0JdBvVvXe+Am1fX1tey4MWEksjyU4CBdrCVyCQWNYuW7KdAO4KTeJF0mgkr4Gyu9DSQvtoy9JCEtvSaCTbkhdZm/clu+3Y8S5rsbxm3zeykO1+5z+yjC07iZ32nQ969Dtnjq25i0b33t/9L/d/7yxaFEEEEUTw74zc3cej0ntOL81qOflf4Wk3w9PGEebPysaeXFPq/UmK5cSd4enzRYpl4Ks/Lz70cIppfGWS+eiy8PQIIvjSQtVxBld0XezK2H36QmrHqasZHeeOKLovFK/bcvyh8LzhkJB9KxLNB2qTiscvJJXtQzLLBIov23twdcnQX54s8HwrPP+NkFg8mpdUOhpIMI+hxLL9SFY8dlVm2b9bbvA/E543ggi+NNjY2XlHasfpSvUwQkp38FJ5EFL0X0XEEEIZfZ+dT915dHV4uRDkOs8z8eUHLyfZjqIkywGUXHUcyauOIln5PpRccxxJzBM9zxZ23R1eLhyWlJTbEo3u8tXVZ1By2SGUUHUAJdqPInn5QZRYeRgl208gKTn4Rni5CCL4UiB156m/qscQWr/nAlINXEOpbWf8Ga1nWlPbT59XDFxBir7LKH3P+YvK1tMx4WVXl/RzEkqHLyRa9qHEikNIRvmOJlABa7wp0JxQMo7izXtRkus0kpFDzvCy4ZAZ3W+uqTmD5MWjaLXlEBKbhjokRn9lAhUIJFYeQbKSMZRkO45kpC8hvGwEEXyhgW+/wF7Xcf5qWvclpOq6eE3VfjpT0YnugDQgVuqeC22K/iu0ZEtrO6sLLy81DX282nUMJZUfRLKS0e1rqK33htLWGEal8ea9Z6WWCSQrP45k1PiqFJRyG7el5faZV/7tSQU77pMafZ8mlO1DcssBlEiNaEP1yDd2fkNaPF4krzyG5FVHkNA01LZoEfo/Uw8RQQRfdDzfcUqlGkJIPXgNKXaeNoan/3rHKU561/nzyoFrKL3t5L61LS1fD6WlWCy3JZhGfHJQ60pGPlu9ec/9M0svWhRP+X+XaDuGpKWjSGL0nZCafENSKjAspUaGg39Hh+Op4YDI5DkYXzqMkiuPoASD1xVez6MbO++IN41MyCsOIInJf0lcMhQVnieCCL6wSG07/nutDyHCh1Bq24nnw9MBqTtPDagGEUprP35eucu3OHQ/xTLwTalx+Ki86jiKN3gnZpYKYs3mUWli5VEkNfqQvGwfSrKeQInlR5HcfADJLQdRYsURlGw9geQVR1ACFUBrbCeRzDT0Sng9AJnBU51cdRTJS8aQtHj0x+HpEUTwhUXarjMvqocQUvkRWtd2/K3w9LUto19ft/v0EeUAqI4nTvymc3jKZc/Nb7k9wRgYlluPooTSkQvJH3djM0svWsQzeV+SOY6hhOIxFG8MXJBSw0fjjYFP44v9KN40guKN3k+l1NDReKPvTEJJgHaiiI1DZeH1ABKMgYC84iCSGANXJCUHZ31XBBF8YZHeeewJxcAllNp7AWXsOX80b+fxB6enp3Yc/WuG5ypSehBKa/20eXoaINHoJlc7TqKkiqNIbhp3igw9/xlKE5RO/CTePHpMZhlFINUk1JhMSvm/LaMGf5dsO4ySq06gBNL/EtxLonYvE5t8F6Vle5G8dP+VRCrwi+nfIzMO/Wl1xWG0uvIgSjAO9SzKR1+Znh5BBF94pLYe2wJ2WkbvRZTacfZ0atvJ9/HtJ15e336iKd19BaV1XphULY/LwstKi4cflpfuu5ZgGUfx1iMo3jg8JKMGP443ekvkpuGLieYJtNp+HCUYPNtDZWSGgZeT7UdRsu0kSiCHppweUqPvb0k1Z1GSaRwllu5DMsNQtZwKfCgy+tvBNpOXDKFk50m0Rjf486kHiCCCLws2NJ3iKLsu+FK7L6DUrgtI6QuqkorBa2h9x6dI2XvlcuqOE/8TXi6EBH1AKbMdQ7Kqw0hefgAl244hue0YSjTvQ2scp5GsdGIsWeeZUvUSDO7XkuzHUTLtqvdnh+4/a574j0RqeGuK8ySSwXKB9QhKsoP9doheS0t2nUUSo//DqS+OIIIvG9btOvgy7kUotf0MUniDRFP2XEEZHRdQWtenZxWd+/87vMx0SA3+xISyvXtkZftQYtVxlGg9hhLMey8kmA+Y+B93TzlQAAkGz2uJ9hMo2XZkBtEA2vervyYrDfw5wTx2PKniGEqqgqWDQ2h1yb4ROTWqnp43ggi+VEhvO7YkvevssYyuc0jRfxmt233q/XWtJ9Tpu850qPuvIWLwCkrfdaI0vNxckFfsfyS5dOyZ1SVj8uSS0TkdFjciWgjPFvrvfrb4kOhZ03iK3LJ/pSLf/o3wPBFE8KXC2tYjVWofQiDR1rWfaQndV24be0DRdfGyous8ItwIpW0/kTiz5K0hSLSTtIp5PaJFEMG/FX62++LTSlAVu84hVee5z1Q7Ls6IlE/dcfqtTLDZ+q6g1I5T4+qWw9+cnn4rCBLtFO0MiRAtgn9b5CP0VfirrfZ/e23H2f1p/ZeRZgih9J0nXpuVd2Dgq+mtn3oVA9cQPoRQauunf4X7CoTusCB0W3j++SBB79mQ6DgV9EYWeZTh6RFE8KWFomH4TmXXxZeV3Wd3ZnScHc1oPTGQ3nqqX9VzgbbL1rd/2pff0nJ7eDnA2tbLcem9l8Apgta3H72a1nZiV1r7uRFl+7khVddnleq2c8nhZa6HRMPoOrFlvD/eshfJzeNIXjLe9bRx9Jfh+SKI4EuH7KbjP1B1X/DjowgpPFcRPrkNJr3/CkrbfRYpey5dSdt16rHwctORuuvIRtxzDaV1nEEqN6LrUA8gpPIhpAggtK7jTFH+DRaRFRsb7kwq9tcmOU+h+IqDKKF0AiWUjKHE8kNojf00epoarcrP74w4PCL4ciJt4Np303efGcchsqP3M5TWdxmltp46um73qfN0tMfuTxHed+Vq+s5TRHjZELT+a19LbT+7TdF3CWV0XUKKPlAhzx5Lazt1NsOL0PquT1HmKK16/iW8bAjxBq/r6epTSFY6ihIrjiO5wXdCRgVOwvaXhNJx9IzzHJIZ3JbwchFE8KVA6q7Tf1QDCXrPo4yOM/tS207LFJ0n7kzdeYCZ0X7yo4yBKyijG1THM+fS+g59L7w8IHXXKS0xjFB690Wk6LxwIqP17M+zutF/ETvO3ffr7pNvKXsvIlXnBaTYcwGtb7v4QHj5NfqBJHDnx5eOIXnp2MX44nHVarLhLmlh190y00iWzDxyWV4SQDLbcSSkxgTh5SOI4AuNFIRuU7Se8sFmzvS+z66otx6JDc+zdvcZl9J9FUEIVnrrsXXh6YD01lM71IMI4f1XkWLHkZ+Fp2fsOqIjBq8hPIDQr9vPzHKoyI3ekiTnYZRkPYrkpOeF8HRRsftNiCxZbT+JpAb/5vD0CCL4QkPRif57XfvpswoPQmvbTvjD0wEZO88/r/EgBBH8GbtO/jE8Pb8F3b6u/ex4hgfUxZPH8+37Z9lRyu2nRCr3NZqsitZjhvB0mWloN0R4SI3DVxOMB5jh6XLd6HJZ8SgdBRJPBbaEp0cQwRcaik5057r20ycVgwitbz+232JZNMsdn7bzbCZNND9ItJNvhqenWNBt69rODmfAfrTdZ86+1D54V3ie9TuPPQsSD5wi69tOzZJIcpN/R6LtMEoombj2jH78B+HpCcXbHpeVj9FnjcQbh+rC0yOI4AuPdbvPtILDQum+gojWk7nT095pGL4T7zjrVfZcRhk+hH7ZeUI+PT0Exa7TVRC9r/J+hlStx96dntaSn3972u7jrcr+K0gNRNt9XDE9HZBkdH+QVH2UPmAnifKZwtPlJn+VrOogSnachT1rvw9PjyCCLzyea/90nWoEofQ9p5Gi6xw4K/6u2HU0cX3bhbS0ztP9qv7LdJR+auvJYdjkGV4ekL7zggSkXlrXGZTWfwmltZ4zqHecSFa0Hn0uY/epXXj/ZaTqvYJS28+deL7h9CyJJy3ue1heNo4SSsdQcsV+lGActYlNnmcSKPdPRaWBmgQ4eKd0P5KUTFwRFu2ddQBQBBF8KaDcecQG7vfUnjNI5UVIAetogwgpey8hhfsKUnZfuJbRdpQXXm46MnYe3pQ1glAGbKMBNXHwKsI9V5Cy/yrK6LtG17u+/fhPw8uFsFrvee0Z5xkUb5lACdZDKLnyAEq2HkTyygMowbIfrXaeRXJ9b054uQgi+NLg/ferv6boOLspvecSrd4p/Yh2XGggkLjrfCB963FJeJm5kNZx4k9pPZcuZfoRwv0IEVBPACFFz6X963cembEjei6sJn0vrC49cGa18xhaYzuKku3H0DP2k0hSdvCkzDCgCc8fQQRfSmTs+uyRjO7zr6Z1nStM6/z0A6Lrs1/mTTt6YD54fs/F+/HO8xuUHec3KzrO/13VcyGVqJztILkeUj9yM6WW/dp489jGePPoJ8mWCTVfPzFjv1oEEUQQQQQRRBBBBBFEEEEEEUQQQQQRRBBBBBFEEEEEEUQQQQQRRBBBBBFEEEEEEfxbgJt/+3LczsWybL/BCHsBhtcZMY2jiJFV9dpSjYv/QEo+fXYhIFplz+dkbjNieKMxRukseiJt83dnVrZoEVtdmoDltRgXE04jc0OTkaGy8cPzLBj5i76yVF29EtPYX2AR9k0YUWfECIcOy7K/EU3UiphrdVPbUmIUla9xMrcbMbzeyFG5qB+nFt83s7JFizhESRw8YxQ844stRrbSSr/LmaGxsZYT9vTFmfUfLc50GRlEtY6tcb62jKiJu9VX0LIVFgYbrzGyoV1xmxFT2Y0YDhf87zRiuDXsr83Ixl1GJm4zsDKLZ5w9wlK6/sTWtBjZhMsYRdg23fXCjm9NT58PGBrri8y8OuNijdW4ONNmvDfTzgjPsyyj8i12Vo0RwyuNTCJ4RU3+nX1ZjUyN1Yhpa/7IpNvpxliuMspjcrYYMVWNkZO10xitrBCF52GpLb9i520J9k9evZGj1tObXFmE66Fl6qpMpsa1kQ1p6qbNy/DqDcsI1/8Nr2MhePTRjXcsIxxxSzX2l5jqhgI2Xm/ECHshpq3+DVvjeio8/4LBUTdlMDNdbnZWA2LnbUMYXLnbECtvC4rOa0HRmS2IpWn2Lsmso1+KgOGODvYrHQh7YRtiZ9ahB+boJLbK8lr0q52IlduMYl7pQjEZzszwPAtBjLpxHTOzuo+dVY848HwbtiIsbwti5W5BMblbETunCTEy6wJMbTV9Ui+G23dwXtmDmC9sRZzcFnS/2jZrJzJHZSaiX+2gn5HzcjuKUlcVLFe4/oxpas5jG5oQK28bYuVuQ0xoh9ztKDqrGbG0ju4lRMWa8LpuBqa2+sfw3Jy8rYi5oRlhec2InQt/mxAzrxmx8j6/B8+DQZ4XtyJmbj3CVNSM046j1PYDrJdaEevFbYhFuFC0dtvd09Pngyi1bSf0ITtvO2Jv2I4YuOXR8DxMvMrHenkP3QacnG2InQtjYwti525BHGjz3OC94LUVsXJbEGvDVsTKaUJMjcsevb7wus+1LMP6W85rvfTvjnmlF3GU1RvC8zDx8k84rwW/P+bFXYiDV/yWraozcojqa9F50D8t9Bhl5e5AnNwdiKVtRFimq5mBG54Mr+tmYGqrcZa2zsPOakQcut4Wuh/gLxu+I6sOMbJqOhnZFc+Gl70p2M8Z7olRu2qjc1sRll2PmIQDMdUuxFBXoyiNEzEJO2LhDsRS21FwgG9BHJW1jklY+xlZLoRpnIiF289Ha6uXhNfNUZXnsXNbEFPtQOycHShG4Zy1U3g+YPzyH99ZqrHZovO2Iiy7CTHVNXSdDMKOojQuxCSck5+diJndgNgbtiG2ytbMVFf00c9I0M9/banGvjy8bo7Kkg4DG8oz1U7E0DgQJ7sZYZpaFEXYEJOootuEhbsQhjtRlMaGmDmNNBmiVbY/h9d3IyzGqx9maVyIpXEiBuFCSzQu+jdgahvC1A6EwfcT8Lea/k0MSM+sRQy19RpHbYieXhemtg9Cx7M0tYitqj61VNFywzfTzAUGXlXDymlBTKIWMTQ1aLGm4ofheZhq624sG/oQxoQDseg2gXaAZ4fnrKHLMwnoB0iz03mhj9gv7EBMTWUvW7Fx6o2m07FUYf0NTGRMtQ2x85oRQ105a1sPprK+B+Rlqu2IobYhprYGRWdvQRi0z9R31dJtxySsdF8D6ZmZDVeX4NXzelPOstSC+1haZ1N03nbEymykxwE8E33R3xEcX/A/ltOIOLmN6H6VnWSuzZ9zU+8sMDI+uRfTugZj4MGgUtyOsMx6enaIzq5BWFYNislqRNE52xErq3ZyUFQhNhBSCw1vo2dTFu64AdG2/FNEW058eBeLcHTF5G1HURorYqjtCNM20jNndE4twrIaECe7PijdshrpSQG+D8tuRIxMJ/2MbHX1vIkWamQgAgxCTk4jwrLq0f2ZtYiTsxVFZQU7nEU4EOeFnYiprpw32WLU1h9FZzYiTmYT4sBvyGxEbG0DWqoKfjcLr0Js+H5tE2JpgUQNiJ3VhNgaG2IrTTN2SQPROJn1iE38M0Rz1bBg0MLEdR2iYerK3cHJDSYAB/1cWJYDMTPrEKZtQFhmzeRVjVhZdsQGzScH2hPa0Y5YL+5EUbh1U3i9gOlEA42DpbRdh2jBMQR1YpNjkKF1BqVsVjOKymxGnOxGxM7ZClIUMXEgZAPCcnciVkZFenid0xGtpZZwNC4/B8YPjJ0pDrQgVnY9YmsaECsbJPUWhGmrEUNdRT/DstwdiE1Ub11GVM0yR2ZAoXj0DgZhbQOVC2ZqenYANUnt2stRV7+LERVJyxWmFUxVXTxbZX+NSTjczLwdtASDGZhueNyBMA18+XyItnXhRMtHX8Fwe0tM3hYURdhpCcDO2Q4/8CBb5XiPqbGvXq4wr8AIh4RJ2F5maqp6OTlb6NmZAbMrEAKekaAlxzyIBhcQuQZh2XUgIa1MovaXy4nKFferyuKjiOr/WaytPsPKaUBMurMdiJ3XiDBVRVJ4vXPhUcXGbzyosK94UFGz4sFU+4ofp9pXPKwqfYZFWK/QUiG7FnGUVf3LFZUrHkydvBT2FQ+llz4x3fYEhIgGz8pUO2+RaI4aIAW0D1NTfQOiNSCmBvrbdomtrFjDIQpWcBSmFRyFeQX9P32RK5YTBSvYqjr+Yo3TyMwOSgZMQ2tJl6LTK2aNj8+JBlJoK0xg1yFaUCuiyYtXISyzDjE1tVcwtauASQSfZ7Gm8mmGuq6Ioam5RqfjNnoCYGkdlxla86xzMWnk676O4fZuDj1GJydX4ANRPYIR9rcZhE3OUdhXYKqaJJa66q9RGvuJaJh4cSct2ZZvaENMVTUeXu0M3KepeB17cQdiqWoQB7cjdm4jSKmCh3DTd8LzAh5IsXyVSdT8lpNdBwM9KFnUVXQHRRHO/xWiMVWOPPaGNlqdYhKVtE3AweuNP1pvnlvvT0m5ja1xvhRUqaBjbIgFDahxoiWaeRJNW4OisuouYRrrrLMWAfepmpYxtQ4vqI8YzH7ZzYiBW32PKjbeEZ53PnhYVXcPk6i6DO3IyqlHLNw69brcGwGIxs4EzQImlVslGqiOjUG177pEA9Wxnk5nquwXf/J85bw2pGKErRGkDKibnJwW9EC6Y5Zd8znRnLSdtURTfhOi2RGWVYeitA2H2Zq6OR0THMIax9Q2nABtjElUINaGFsTErbbwfACWqupdzoZdMIHQbQA+iajMmg8eUFvmfLsPW0EyYtSO6ugXOxBLW9sdRdhmOW9mIFprvnuxxnkWGM/GHfQAxojKv4fnmwtslTWbBSJ68ofTHTAv1XHbgojGVljuZKtsx9kgrgkbXZ6DO3Th+eYCR1mVgYFjRAN2myOoTqgdNyUaBnZoTjO6h7jxczLwcjZDW3OKpamjbQMYrDF4uTA833zw0PoGNlNtvxylhVmyHrFx667wPHMhaKMFiYbht0g0whqUaGDnaFzXIVpIotUgJu68iKnLZ50hORcYuHUDOFhgjIAjYbnSMstemmmjtdzARptUHYkaxMisv3KvqmZVeL7pAAJgmXXXWPTvqgH7+jKmds54blAZMbXrIqapCz5j7hbEIGpmncE5CwrFHazshl+lpFimPPDXRRRRpmJv2ILYuB1xMhuhoftBTQvPdz0w1TY7rQ+DKKc7YD5EA4lmu+EAno7FeN1zrNydiI1XIVZmA8LwuqFFKQM3/3GTiFJbS2CWZNB6fTViq+ZBtKxGFAVtMQ8w8cp3sA0twUlgQzPi4MU376Q5ECSagyYaI/dWiea4NaLRquMWejYHNfj6RGukTQYGXnWRnVdxT3ieuYDhtjKomyZx3nZwVMx6u83nRKtCoL6xlK7rEA0kmg0xc7eiJWpXRXieucDErQ5W9g66X1l5TYihrfrV9HRMbX6B9UJwDLOzQOrZ26an/0uA4VXl4A0E4xYMfExlWxue50aIVlU8wQK1BTxO8yYaSLTqeRONoa4mMbAJwaDOa0Hf01Zc94URc4FFWB9ial1XQaqBDYLhNyca7Z7Gq+h3ld0MGF7JBZsKJCa0JQt3mMPzzAdANAx3XKa9t7cs0Vy3SLRq2hkSnPmvpzpW7caymidtNPtnSxXVKxnpNhasM9JXet3nl6aOxVTYl0cr7W+zwWkCg1hdjTCiBt1HuJaG1z2daEEb7XpEgzEEzg/oH2taeJ65wFSbcVbedqgTYRu2gXr9xvR08JxHgx1J+yaawLRYPT2dm59/e4zSvHiJsnHxEqVjxhUT9hnyMLJr7l2UYpl5mC6mcvTC7A0zPaZ2XAoXqzdFPvd2prpyAsuEtZL5Em1hEo2BO9potzI8I+G4iqlqZqwjzQeY0uljwiABG2QeqiMrDzq77PXwPHNhKb75YXDTg8eOVr9wpys8z3wQkmi0F+2WiQYSzX4LRLPX0OtdINFuRDRQHWkHmB1m/stM3HaZgduCf1Wuywy8+jLcp++pbdewnGa0RAvePzuKztsBNpIjvF7ADK9jzlbEUjquQ7Sge5+d3YxYqvJnwvPMhQcUlSnR2Q20k4+Tuw1FqxxTh8hyufm3c1TlARbtLAEOlJ+5N9c0o/0eSDNEM3Hnpwyi/hyDsE1ejnMMwjr5t4r+y1ZVnWMTrnMMteswK9P2eVBBSorlNkxtGwYXJqatQ2xV1SHRc4YFndoEwHBHK8yG8yfawmw0lgoGUiNiacCOtJ56IM08K/LkZmCpqptZ2dsWQLRt4L7ND88zF2LUm35EO1wIcGK0/FNEA4nGXKhEwx2eENFYuOvkcqJhXk6K6WCoq6rBvgzaaNcjGjhDgGjgrod8YPOCNzFo/9A2On3BmiqspUFb22lJDxKIqXUdwtTGOSfy6c4QWPu6sY3mRGyQvnhlSnieuXB/euVPOTmgddlQdNC+/10o7YGU/G8y1eWHmZkNCDQzFm4N5OfnzzCdlqdXLsVg6UTbQK97MrVgJrnoZa3g7560/8CJlQVeTvvF5Rk1905VABViuGMoSLRacJcei9ZS357+JfMBE3d0YKDbzptoC/M6slVVA7BGxoQZB7eeBQdOeJ6bgYm7trFgDWieRINoGIZmvkTT/YiptdN1c+gBcOtEY02qjguy0fCqARbdPjWIpbJ/+iNt9YLbh6GuqqfXvMDJcMN1NCAaLNyCHVuPWNmwtgSL+rC0MG1Bd9I5BgQDScbWNPQuUVU8GF5nCJ8TzT4PiRYMJFiGl82LaEuVlT/lZAfNI/iOKO3nRHtUkf8Njqr8IAgaWApgqaxj3PyZb2ZdpjIvY2WBttJIB2rARU/8EBmU1USvtQV/M3iqaxGmcpx9MG2aRAMwcXt7aABiGsfV664zXAfcFMs32cqqY9DJ8yfawiQaG7e3MHOb6egUjqYOLU+vmxUedCOAVwjD7fvoNZV5Em1hEg2IFoyS4GSBjXbrRMNuxRmC21tYtGrtpBfwOUTNI+F5boT8RflfwZRVtGbDIGpQlPZ6RAOJBgvWENBQdZWBW7uWqJ27lhCu1ijCfoUNkzVEsgAJg8Q7jGldBdGEa71U+v7XwuubjpnOECDa9Wy0WyUaODtcs4iGEPo/HFWlm50J3lTwmrsucnBr1PTy7EwLg6mx7onSOLoYRPCKIuxdSwhnV5Ta3sUG8ys0yYBUVLn2c9e2zIwUYeKOzaGFQrBL7iPsr87IcBMwlXVrOKCSTbn357OOtjCiMTT2vzFD7uHc7bDWsSCvXhReLQYXPz3j/C8RDdMG6/7/YaMx1Pa/sTYE+yAaYvwI19RAmg/YisqVHJgowRlwMxstC2xxWCy2XmSqLd8PpbHw0kRmVt0ldiaQDVRKiCaqO8bIKJtXnOEM934uuPdvtGDtpIkWvSCiTYb/QSAG8TnRADGKsjKQojSBwfOKV6qmp98M0XhlChvWIOnlHQgfczSH51mEEVVJ9A+DuDoQexrnsQfWfjTVgDcCGJKY2tkH4vN/071/T6ZdABEY9KwBs2am8/T9qQVz6vpzgUE4d8PqPcyWCyHaknkTDWw017/EGRLyOrIXQDQWXi4MRqg4YfEUYZm1JxbPEX1xPdyrcW1l5DRNxlneyEYD1REWrGnnxqyZn6Ui5YzsmksQWA7OD7BpmFmuz76vLqV3QdwI0yND6BAs9Y0WrO2Ik920MIk2aaPNRTSOyvo8BA7TQQ2ZdaA5jd+VWjCvHRDAgSiixgMORVoQbNgBgRF54fnAGPwqhtsCtPoI61Q5zYilse9cNo8v4hAuIywu0gOYlmjzJdrC3PvgtGHhln4YfEw65KUJoj26lhPkTY3+GMJeCI0bsisWQjRs3kQDiRaUBuycf85GC0k0iCGdL9FopxZe1U97DXF7kOxETTszy/pf4XnDEaWtfJ+Rt4N2fYfa5/oSrXxywRrs+bkXrFmqMjlTW3c5OmirIGZWPYrWOi5hGWXi8LzTMdMZAh7fGztDQEItSKLREy0smM8m2t1qyzeZavsBsDlhfEH44RKtozpaqr2hugvRR4u1TRYmrKHCJAV2HuE6O8PjOB0c3L46GsKuIHIC4scgaFLj7FuGV835BhRM4/ghR1NTH00PxklXLy3R5hkZQrtYy2ctWt4IHFWpJIa2D6AxIA5tO2Jp6r1LiJo5XyARlW37AUdb7YQobDqaO2SszpNo4AxZcgvOkOisLYjzLyDaQlRHAIcgJazcejqwmwERPjnNKIawue/NdM0ZGnRfVs2ypeqqimhaesDSRLB9IEAavIlzEw3c+7CORjvOLl7PgxitMsqXau2XwF5h4xUoWgvB0C3n2Qrrdd+fPTOo+GbOEDuKBommWADRJm20uYgGwPCKX4P6TYfpgcTMbUQcjbX1vlzrnKrvYnXd42zCtW3JC2DSBNuP/cJOaPsXw/POQJTa+hG9lYEO1nQh8GKxYF1G7WplErb32aqG11lq25+jiMomprrmKszcGGGd3JowORvOU6JhmQ2gx1bcRzg3wIOxlTOv6Kxtv4nJqJeF1xGFO/7E3rA7aAvhVgQGLESKLNY6OhYT9g8ZGsfrLLzsT5jK3rBE67oEnRIaQFPesHkSbaESDYgGC+Ls7H/OGXIrXscQOLjlnaUbtgYdW7gNwX5CepYmXLsxVfWH0Ur7G0y1/Z3va521URrHRXqfG739oyqolk9JtOuFYNl2B73LoDpen2gAjrIsOYZouMqh19BsiAnlMuvPM9TUnGRb2IK1i27nBUm0mxANwFZVkjEvwHfb6fajHUzw/Gr7DhZu/2u0yvY6W2V7j6F2bmOA9IJtRRDBDw6cDTsQg6icX7/fR9SQbGAo7TECeya47ww2OkIjQFQG2Dp0RDzs+YL9VLSUgU6av+pIqzcwCDZsCW7WDLvYr/WgKHWNNbwOwH2amo3sF7YgttZFR/GDJ5KVDdt3YLPh9uDm1CxQnSaDnSHkin7GhRFtYRItZKPBOto/aaOpHZdhnWahEi0ETF31d+zFnUFblv79jiDhYEPnZPuCB5deC4JIG9qubAru36NjPGEd7Hpex8kFa9oZAkSbrTpOB0tZ8Sxb67zGhLUltRWxs2oRW1N/nq0om0W2mRKtGbGuqzpOs9EWItFuoDqGkJKSchuGO8s4G9qC64AwToEDsIQB4xI24sKmXAhDo9sLAumdaJIzjd97rm7+a9AsovJVLLP6M9gZS2+7oDe7TW58C62fwHpNHuzJcV1jq8t+z1BXtdIz53yJdpMLyBdF2Ga9FD0EDlGyISqr9jwYnuCyp4N5YQtMqDx8BvUGNn1q62Hm+xMTt26nDdZ5Em2hXkd6IZOAQfvPLViHVEfYV3crRANEaZw5WGbjp8H2AYk2TXWmLztiZFbT7czM2goD6kOG2t5Cr8XBBHVdooWi9+dHNABLST3L0TqvxYAXkp5gmxCHaLywVDFTss2y0a4bvf+5jfavcoaEg0nUvoVl1l2GiSk4YcGSRYgH0M+waF2NonObEJveQVD94aJb2bHBVlU8yNY6N3HUrgOszNrgFm4I9ISt63C8AVF7FNM6KLaijD6TgYFX9US/vBuxJjuWPcdRBhxl5atwhEGwnhtfnFe7YWG6MryO6bhLY1/O0bj+Ea127YPtEmBXhspPzrrHWdraEiZhXwH5GbitLRq24dPHEWxBnDmPMigjYl6B4xbgGXqAaO+E55kLyxQF/5f1Amx334aWvtSF2LhzW3ie+eD+dfUxEFrEhu3/r7QhNl7pDs8zX7CV5TFMbc2HjEzHBGzMZOfAVnzYtLgVcWCDLGE9hWlrKxYTDfR5Hgzc3hL9yh7EzttKHz9wL1Exay0Owyt87Jfag8cTwFZ+jY0VnmcuLFPpnmFrmq5xYAkirxlxXuykd0bcryaTQ3lilNbfQptD28M4wYiKWUcZYCrrx5xX4SiDLWjpS51omdIyIzj4eliKVz4H+em6X+2BCfm98DzhYKqdP2Jo64rY6tpDTDCjckPHSrQgVmYT+DCOszW1ZrbGNucWnQXhMW31t5cTNSvYaucvGES1goU3PhejqVn1QFrtjBAo2OyIZdVnMIiadCZuX/9w3mwRCoG9WHaDgkHY0292YdnNCqbSetMDXQAPqD/6ZgxtmFb/nEE4FSxN3XPReD13aVi8Ggt3yrCspgwG4aK/Yy6PHKYyL8NyII89nZHdrLiXsM8abHMBvJ8MrT2dRbjSYzRNGRyVY04Hzc2wLHXHt1i4LQ3qWZxTm8GZ5ybSG+F7eYb/ZGVW/4RNVNHtg6lrnv9BRi3vwbSZB/ww1U4ptA+LgN9hTV+SM7OPAZi6MhnLqqXbEPr5enu15kKMqmgVI8+pYBDWdIbKnr4kp1kdozL9PBTuFKOs+CH0O6RzsusU0cqqWYETmLrq8eAYsqZzsuozHk43z4voMXg5m5PVQj83fAcn0znvgIdHFZY7OdqyJ2HHAT2+1I5fLceruUtzFx5PGkEEEUQQQQQRRBBBBBFEEEEEEUQQQQQRRBBBBBFEEEEEEXwpcWtvbIkgggjmAZHeHSvUu3UpGxvmfDFCBF8uyDd2fkOoHzTKyT10WFwEXwDIDG0/FOoHfHxDf2J4WgRfPlgsltvERV06ga7/nUc3di48APffAeLNu74rsowrBeSYPHQvxYK+yisNrBeU+unAzdQCz7dkRYEErrF7Ha/YQ8fgJer8T8jKDygkFcPpcaRHIi3s44rNQxqheTxrZWn/VLDls5trvysqDSj51P5Z7xGTFvX/RFZyAJeSo9nxhf3yFIvltjiqVyA27Inm6jzYopaW2/lU5yqRsf8pucWvlpX4s6Q6rwBOKhJS7qkIcHmBW8DVoa8vQvlfiSsbWMsvHn5uEfpc5UzQj/9UYppI51oOz4jPE5h8bHnB4Io4XfdTXMr/rLh4IhXi75IK9twXbx4mRJbAOnGhfz3kFVo67+RX+JTcUu+MAzalun0/F5sC6yEdDntJKOz7abx+JEtaOqEVkINTh4UKyH1LZeWHcSE5whXqOp8QGXf8SFoeUEhMniyRaWRGJLrQ6HtaVLpX+ct/jM94/8EaQ889suKJVDHpz5YWT6QmFXimdsJLC8dXJpYfxbmGPTNe6xT9fvXXePreX8RTniyZaTyLqztMH1UhNnmeEVsOKB6jrtEnn4n0vc/KDWOZEvPeTF5xOx10naTvjZVY96fzTd2PxZvGfy3V+zlw/4n3rv2HtGQiTaAbe0ZkbI/lmxsXw/0441Ay3zKihOeyWNBt8UV99MZTKCcp3bdJSB7hwueEAjdTaNqbIDSOZaw0emcE5tKSr8D9vETvz4o3TWj4m89+j6/vXhxfNpYhpvqzE4xDzyumkVVgHEkWWQ4oxeYBOj6Tb+penVA8ppWZD2VxTZ30Lg2pfr9YXnZU9WTx+NQbXxKM/U9LqXH6wOD4ot6HpIUDdHwlz7CXL648inNLujH4LCnyrZIYx5PFJSOKlabtU/0hMHqT+dRwupAafEJatPMnsZR7FVc3Ovfrm7i6boxL9fUIzROkwDTUupIa/PiHutH/EpC+6tjKIx/xLXsLBaS3aLW+47F48ziKM3lNYmOgVVw08htZ4bBQZNnXIyid8PDIkef5pH8n17z/k7jSifw4w6BbVOh+XGTouUdAenr4JftIbsl4cyzVVzDd5hLovRZJ8V67iNz3uqRoaAdf3/vWSnKwCQhHp5PuHwtIb30s5a/hm8dNQpP/jThDoFWo9/5GqPNNHYIi1Q3v5FNDj/ANfTZ+WaCcWzZiX1Xc38CF36LvMYmM4zXCkn1Gnt6zm1/cOhVQy9O7cb5+sHQl1TcYZxpuFZQcMnMNngoB2bNUaB6tEpp8x6VFgXyRoY0lIHu2Ccv2vreqbLRslcn9QUr+wFeFOneZyHSwSmqc+OQpvXuDYuPGO0RF7n0Sw/ibcea9v+OTg93S9/3fjqU6Vz1VPOAXlB7YxCeHe8SFPaNCsucTgWW4U2gIfCAuGWrgG/rNMNsL9L4CgWmkSVgyQXLJwZ5HLfundkNI9YE1EtPe/SJ94ANJ8d5SgcHfAUSRF+xR8Y3eFkHZgT/yDD0d/IKhqd3xPOMIk0v275eYfL+VmPf/9hHq2r3yQu8mUfFYg8A8YRAYvO1inXf5KpPbKzEG/igpHX2TZ/D2Jejavx9vGKgVlO3bzqP69ktN++qfKh5sTjDuYQoNAy28svESvmHUIivfixKLOkQCsvvtWLN/q8A8buDqRrridAGZWNdXJ9Fv/wHf4O4TVBz9UGQa3Skle1/lmnw/F1n2ITE1puOafO5Yo2dqxz2/0P+AoNB3UKgfyReXHHiXr/c4BeTA27yS0XaeafB1qWnMJtR7P4C8Ap33E37x0BauZVTPNXi6pIVdD8RRgwPC4r3vJZbuf1Os61vOJz2vrjL7qwUVx94V69y7137cinFL+vH4Ek97gmm0TKrre0NAuX8r1g3nCchBtZCa6BKUHd0sIIe88qKhR3h6/w6ecdwnLt5nEOq8u1aa+r4TX9T9gYTybl1FDRXxS8cu8sgBSlDkrXuywDP3q5ti9f4PYg0e+lSp/PxFX/lhiSdupcGn4JtH9iYUdmXKC7tz+FTgU77e83cJ2UtvxoRZVaD39cH/8RsHNcLNI/QRy3HGwW0is/f34lLPr0SkZ08s5f2JsNDzB7Fu8O3Q9z1JeTqfokafCH1eafDqhZbxQolhkIgzjDULdf1/Eeg8lfkt+fTZelydd7nAMFTBJ4fKpaUTf5MXegke5d7BJwff4Bn8VaF6JKS3jGv0/Y1r8E0dx80ztPFFhqGUVUbPltC9OL3vY57eP3VSbSzlThWQ/dRThuFa0T966LPkufrhXSv1ww8nbtrKElDB3yzU+94VmScGhPo2jYTa/Qqf6r3AM/heW0X5K4Qb37lTavFmJ5QPvyShOmQi3VBHfPEAITEPPS/SBfrEm099N5by1fCoXloTSPmo/ftism+rUO/WSws9U2en8Az+WoEu8LZA728M3Xvc5Hv3cWNwUE0+xy9E5FBR6HOs0fuhiBz4M18f6OOXDH4gL+wmhKXjTbGUr2OqDLmfIdT5BuJNYxoR2aWW6rufE5Deqa08AtL9jkA3VCSk+hukxf6cuIqJXwn0vv7koqEoqaHHkvxJ70N8/UjFzz72YLHGHmOcsbtQSHYXhMqL9V473zDwJyE50PJ5naMr4sgRiUDXVywq8hr5RZ6sUFqcsa+FZxj6mGvwfgKfefpBMZ8cbJqqTze6XEB63PzibiK+OPBiLNXXJCxyv5VAjVcL9d50YenejwQ63z8eKennALlC5XjkwOtCspsU6QO1UtPoS5JiLyEgfUIu5T8sMXh/L9vcrZGYh7sFZJ9OpHfHS0pHt/PNExae0f2m0NC/Qagffj+WGtoiMgR3nwj1E78Q6kYquYZBW1xhx+NwDyZtPtn7Pl/vmXreldTAG7GUvySOdFdydaNzH2wVZ/B+EEv2/yH0efXGPm6cfkDJN49MiAq9OYmFvS9KjYO/4ZncuJjsK4E8ArL9LgE5QHdUfKH/RUHRBE3UVaaBZrF5RCcpP4gEBt+bcI+vH/h7nKH7rVD9Kyl/R6ypb8oYjtV7dVLzeEUi5f2dSOdZJzL0/CdP7+7jf+yjVRGxbkgqNAQa4gxei6R0/MOkQk+mgHLv5JKB14XkUHmoHiHpK+dRQ+/zDL7S0L04coQrIId+xtf7pwbAk8bA358yBKaIz6PcqRJ9vymW8pbLTfvprQ8JhQNWkS7wlEjX/iMB1UNv4uTrh/4kNI/2xxd1ZknJvpckVGuuwDCgWGkctQkt79wptgSyhSUThwSU+0OR3tMgKvYZ453HEI/so0+AEuh9WwSkn1bNQcpzjf1bJLp+vbhwYIposdSoQ6Afeleo9zeE7omKev/II3s/DH3mUb5fxFGfE41nGPkfEen9G88w0Cc0DX8QX9CfJakYfoVH9f00lEdcNBQl1Ht9UtPe3wn17rekZF8qj+qfmnxE5ODbfHKoiEt5a6XGUTLecRoJjD30q6oEhh5nQlH/kzxypFKq9z68ythHrjT6ClcaRjaHynMpf1Uc1ftnHjU4pWGsMg08Bn0nLuorXkkNmp6k+rShtJWm4WYhOfSJUDdCjzsuNfiEgBysnkov2bc0jvINianB38mKh9/k6fs5oHlIzRMNsaaxXm7J0H7IxzOM/FBABvaEykmKfK9wqQDJMww2yEwjf5GZhn8nMngSY6nAwQTS+/bqgq4sWeX4y0JTV4K0yP0Rv8i3Slh55Bdcw2gdnxp4n68feS+W8m559j3zf0B9q4xDP+MavDa+YbBUbOinN8LGF/X9Nc7Qt+lJ4+BUH/GKAq/BuONS7vKUlM/f7T4DoDoKSE+vyDJeKKbGtvN13o0yU993eEXDNbzSQ+8/Vekt4hdvXyOhtj7CpzrpzknQDXxfSA51w/9iXd8bPNL3N/hfpBtsf2Lzru9KNvfHrSJHvbFFw6seL+nGuIbuPn7p3kKhcaLhSaOvaLrtJND5bMKCgRn7riRFA7kCarhHUjz2j3jDxAG+YWgHzzDgEJTs3RxnGs7l6727VlGBF4R6t09UfuiDOMq3No7qb1pFDT0SXzhgl5qGzRLTcKWA9DU+sXniu8LCoRKpcdTJL92rX0UNdHAt7VOzDtfQjwuofqtQ765f80kHfYyzROdpkhQNrxKb9jwqIrvpCWWVwcsSFQ7sFJoPvSsh95es2TRAv+w+1uixikvHKuIs+/7C13trZYauH/INgzvoukmPlmfwdUh03Riv2MsXUm5fQsnYxxLS2xNr6h2TF/VulBaP7xSTgT/wzHvtPKqvSvq+/2ugqgtKh+q55eOFcaSvl6trpW0FgNAYeFpQMj4uMgTelpTuLYwjAz3izRPf5Zm6cAE10iS1HHxbonMXoWnqeTy5b6lUPzDjDSkJRYPG+OLhWmnJ3iKR3t0Ra9z1kJAMPre4cGC9gPR3CwrH2XxjZ41I3xsbR3nrpaT7xyJyoFGs9zwqIP2NgvJRikcNlIqrDqDY4g6RWDfyB6lhvIVfdqholXGgK9bgT4wzdtVxDT0Pxhrdbn75gU2C4pEdT1Ijb8RSg2quaZCWilyqP06g90xJWD419gjf4Jvxbjge1ffOSnLgDThugK8b3SIu9P8B7DSR3rNJQo00c8sOFMTph3v4+uGHhfr+XaDCh8oKSO/bEmrEwa088o68IDhpCfWD7wpLhpt4FQf/J9YQKONTg//gk/5srsGnERT7OwVlhz/hmrxekaHncanOWy+nvD+hn43sK+YbuteJinx/5Jn2NcdSgU1xpfs/iyOHdHEGzy5B5dEirt49a9MqjdXkvrtElmF1gtE7teMVjDqhaTg9rrTvV2CcPlu47e6EgkZa74c0kX4/fXxY4qbtPxCQO39M//+xXwQ2Efz/lMm7UkAN0gfsyDd6/1tgGVYLTMOzXkogLPSuTCgYmbUlnmd0x8rNY4QMDNGCvhXSwp6VIDVExZ7XxGQ/LRnEur5fictH8+KoQRnPuDWWq2v5uiUF3Sam/KmCYt9aOIYtVJ+E8v0CjPTHqLYZR56D4yCutOMpaeEId+2kISvRDcVJCw/cDYZvYlEbTSjAanLwrljLsFqkD6wBQoTuC0r8v+SVBxTQTvBZSPZIFqFF9EAXG/Y8Iy/qojsJ7CBx5TGNUDcmeFq37Skp2fPjePOERmL0vMYvCaxLsaRMPS/X7H+WVz6KC8h9M47UW2MI3CMtOaAQGQKviYv3a6enx5lGuOLK/RohOXr/9DJJBUe/FV/kn3Ualqh0KEVWEsCTJ/ssYbNXym1BtMouL/Ikijf7Hltd0L5Cat5290pzF1dm2v4dqa5XkJ/fcvtaXcvXeWVDGauMPT9LKujmSTe10cdXiKjRNTxw+GwcvnNRS/7tAsMuKdx/sthzX1zVBCEyeWgv8sqSbUtXmXY9Rpcx9NzDK/JOtfPKf4x/R1Lom/GOueSijocExcFxllSw41syXWfGc5MqHo8cfVpgOaB+NKSRwO8Ic0oIydEEfsUEkbjJO7VZlFvsf1ZUMaFO+ejwN6VU1wNPFXfTDiCByScUlx/TrDT1seFzUuGw8NnNQUeLxLRlBZgUdJ3Gwaf5lE/JNQ2slG3e8yhf744XVBzKiTMMzGvndwQRRPAvwv8D2ohZaPyWus8AAAAASUVORK5CYII=';
+  $('#logo-a').src = IMG_A;
+  const urlCuad = /^https?:$/.test(location.protocol) ? 'cuaderno.html' : 'https://dashboard-sismico.netlify.app/cuaderno.html';
+  const ICO = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="4.5" y="3" width="15" height="18" rx="2.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const verCuad = `<h3>Código</h3><a class="cr-cuad" href="${urlCuad}" target="_blank" rel="noopener noreferrer"><span class="ic">${ICO}</span><span class="tx"><b>Ver el cuaderno Jupyter</b><span class="t">El código y los resultados del análisis, paso a paso</span></span><span class="fl" aria-hidden="true">↗</span></a>`;
+  const hist = D.meta.origen === 'historico', y0 = new Date(dMin * MS).getUTCFullYear(), y1 = new Date(dMax * MS).getUTCFullYear(), anio = y0 === y1 ? String(y0) : y0 + ' – ' + y1;
+  ip.innerHTML = `<h2 class="cr-tit">Acerca de este dashboard</h2>
+    <h3>Qué es</h3><p>Un panel interactivo para explorar ${miles(N)} ${hist ? "terremotos de " + anio + " (solo ese año)" : "terremotos (" + esc(D.meta.periodo) + ")"}. Filtra por magnitud, profundidad, mes o país y todo se actualiza a la vez: mapa (plano o globo), actividad en el tiempo, zonas más activas y relación entre magnitud y profundidad.</p>
+    <h3>De dónde viene</h3><p>Es la parte de análisis del proyecto <a href="https://github.com/guilleodev/observatorio-sismico" target="_blank" rel="noopener noreferrer">Observatorio Sísmico ↗</a>, que descarga los terremotos del catálogo de USGS y los guarda en una base de datos PostgreSQL. Este panel los lee con un cuaderno Jupyter (Python, Docker y AWS) y los exporta a este único archivo HTML.</p>
+    ${verCuad}
+    <h3>Datos</h3><p>${hist ? "Terremotos de " + anio + " (magnitud ≥ 4) descargados del catálogo de USGS con la aplicación del Observatorio Sísmico. Solo cubre ese año: no hay datos anteriores ni posteriores." : esc(D.meta.fuente) + "."} Generados el ${esc(D.meta.generado)}. Fronteras y costas: Natural Earth.</p>
+    <h3>Límites</h3><ul>
+    <li>El catálogo no es completo por debajo de cierta magnitud.</li><li>Solo una parte de los eventos tiene país asignado (los del mar no).</li>
+    <li>Conviven tipos de magnitud (mb, mww, ml…) no estrictamente comparables.</li><li>«Réplicas» es una estimación por cercanía en el tiempo y el espacio.</li>
+    <li>Las fechas están en UTC.</li><li>Esta página es una instantánea de los datos: no se actualiza sola.</li>${hist ? "<li>Solo cubre " + anio + ": no sirve para comparar con otros años.</li>" : ""}</ul>
+    <div class="cr-logos"><a href="https://github.com/guilleodev" target="_blank" rel="noopener noreferrer" aria-label="guilleodev en GitHub (se abre en otra pestaña)"><img class="cr-a" src="${IMG_A}" alt="guilleodev"></a><img class="cr-c" src="${IMG_C}" alt="Alan Turing, Centro Público Integrado de Formación Profesional"></div>
+    <p class="cr-eyebrow">BIG DATA · PROYECTO DE AULA</p><p class="cr-autor" translate="no">Guillermo Redondo Camacho</p>
+    <p class="cr-proy">Dashboard Sísmico · Proyecto académico de Big Data (Máster en IA y Big Data)</p>
+    <p class="cr-enl"><a href="https://github.com/guilleodev" target="_blank" rel="noopener noreferrer">Mi GitHub ↗</a> · <a href="https://github.com/guilleodev/observatorio-sismico" target="_blank" rel="noopener noreferrer">Repositorio del Observatorio Sísmico ↗</a></p>`;
+  const cierra = () => { ip.hidden = true; bi.setAttribute('aria-expanded', 'false'); };
+  bi.addEventListener('click', e => { e.stopPropagation(); const abre = ip.hidden; ip.hidden = !abre; bi.setAttribute('aria-expanded', String(abre)); });
+  document.addEventListener('click', e => { if (!ip.hidden && !e.target.closest('#info-p')) cierra(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') cierra(); });
+}
 $('#n-tot').textContent = miles(N);
-$('#lg-min').textContent = dec(magLo); $('#lg-max').textContent = dec(magHi) + (D.meta.magMax > 7 ? '+' : '');
+{
+  const rail = $('#rail'), bf = $('#abre-filtros');
+  const abreF = a => {
+    rail.classList.toggle('abierto', a); bf.setAttribute('aria-expanded', String(a)); document.body.style.overflow = a ? 'hidden' : '';
+    if (a) { rail.setAttribute('role', 'dialog'); rail.setAttribute('aria-modal', 'true'); $('#cierra-filtros').focus(); } else { rail.removeAttribute('role'); rail.removeAttribute('aria-modal'); }
+  };
+  bf.addEventListener('click', () => abreF(true));
+  $('#cierra-filtros').addEventListener('click', () => { abreF(false); bf.focus(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && rail.classList.contains('abierto')) { abreF(false); bf.focus(); } });
+  matchMedia('(min-width:1101px) and (min-height:641px)').addEventListener('change', e => { if (e.matches) abreF(false); });
+  const h = $('#hint-t'); if (h) setTimeout(() => h.classList.add('fuera'), 9000);
+  if (TACTIL) { const d = $('#t-linea').parentElement.querySelector('.det'); if (d) d.textContent = 'toca una barra para filtrar'; }
+}
 
 // ---------- filtros laterales ----------
 function fila(rol, activo, texto, n, max, attr, color) {
@@ -375,7 +505,7 @@ function pintaControles() {
   const maxM = Math.max(...mesesDatos.map(k => cMes.get(k) || 0), 1), varios = Math.floor(mesesDatos[0] / 12) !== Math.floor(mesesDatos[mesesDatos.length - 1] / 12);
   $('#s-mes').innerHTML = mesesDatos.map(k => {
     const y = Math.floor(k / 12), m = k % 12, d0 = Math.floor(Date.UTC(y, m, 1) / MS), d1 = Math.floor(Date.UTC(y, m + 1, 1) / MS) - 1, c = cMes.get(k) || 0;
-    return `<button type="button" data-d0="${d0}" data-d1="${d1}" aria-pressed="${F.d0 === d0 && F.d1 === d1}" style="--a:${(.06 + .34 * c / maxM).toFixed(2)}" title="${MESES[m]} ${y}: ${miles(c)} eventos">${MESES[m]}${varios ? ' ' + String(y).slice(2) : ''}</button>`;
+    return `<button type="button" data-d0="${d0}" data-d1="${d1}" aria-pressed="${F.d0 === d0 && F.d1 === d1}" style="--a:${(.05 + .2 * c / maxM).toFixed(2)}" title="${MESES[m]} ${y}: ${miles(c)} eventos">${MESES[m]}${varios ? ' ' + String(y).slice(2) : ''}</button>`;
   }).join('');
   const per = $('#s-periodo'); if (F.d0 !== null) { per.classList.add('on'); per.innerHTML = `<span>${fechaDia(F.d0)} – ${fechaDia(F.d1)}</span><span>✕</span>`; } else per.classList.remove('on');
   const cp = new Map(); for (let i = 0; i < N; i++) if (D.pais[i] >= 0 && pasa(i, 'pais')) cp.set(D.pais[i], (cp.get(D.pais[i]) || 0) + 1);
@@ -384,7 +514,10 @@ function pintaControles() {
   const q = F.buscaPais; if (q) lista = lista.filter(([p]) => D.paises[p].toLowerCase().includes(q));
   const maxC = lista.length ? Math.max(...lista.map(x => x[1]), 1) : 1;
   $('#s-pais').innerHTML = lista.map(([p, n]) => fila('radio', F.pais === p, D.paises[p], n, maxC, `data-p="${p}"`)).join('') || '<li class="det" style="padding:6px">Sin países</li>';
-  $('#f-vista').innerHTML = `<button type="button" data-v="2d" aria-pressed="${F.vista === '2d'}">Plano</button><button type="button" data-v="3d" aria-pressed="${F.vista === '3d'}">Globo</button>`;
+  { const nf = (F.magMin !== -99) + F.prof.some(v => !v) + (F.pais >= 0) + (F.d0 !== null); $('#reset').classList.toggle('on', nf > 0); $('#nf-b').hidden = !nf; $('#nf-b').textContent = nf; $('#reset-t').textContent = nf ? `Restablecer filtros (${nf})` : 'Restablecer filtros'; }
+  $('#f-capa').innerHTML = `<button type="button" data-c="pts" aria-pressed="${F.capa === 'pts'}">${IC.puntos}Puntos</button><button type="button" data-c="den" aria-pressed="${F.capa === 'den'}">${IC.den}Densidad</button>`;
+  $('#lg').innerHTML = F.capa === 'den' ? '<span>Eventos por celda:</span><span>menos</span><span class="grad"></span><span>más</span>' : '<span>Cada punto es un terremoto · color:</span>' + PROF.map(p => `<span class="sw"><i style="background:${p.c}"></i>${p.n}</span>`).join('') + '<span>· tamaño = magnitud</span>';
+  $('#f-vista').innerHTML = `<button type="button" data-v="2d" aria-pressed="${F.vista === '2d'}">${IC.plano}Plano</button><button type="button" data-v="3d" aria-pressed="${F.vista === '3d'}">${IC.globo}Globo</button>`;
 }
 $('#s-mag').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; F.magMin = +b.dataset.v; F.filas = 40; actualiza(); });
 $('#s-prof').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = +b.dataset.k; F.prof[k] = !F.prof[k]; if (!F.prof.some(Boolean)) F.prof = [true, true, true]; F.filas = 40; actualiza(); });
@@ -392,45 +525,57 @@ $('#s-mes').addEventListener('click', e => { const b = e.target.closest('button'
 $('#s-pais').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const p = +b.dataset.p; F.pais = F.pais === p ? -1 : p; F.filas = 40; actualiza(); });
 $('#s-busca').addEventListener('input', e => { F.buscaPais = e.target.value.trim().toLowerCase(); pintaControles(); });
 $('#s-periodo').addEventListener('click', () => { F.d0 = F.d1 = null; actualiza(); });
-$('#f-vista').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; F.vista = b.dataset.v; pintaControles(); Mapa.vista(); });
-$('#reset').addEventListener('click', () => { Object.assign(F, { magMin: -99, prof: [true, true, true], pais: -1, d0: null, d1: null, busca: '', buscaPais: '', sel: null, filas: 40 }); $('#busca').value = ''; $('#s-busca').value = ''; Rep.fin(); actualiza(); });
-$('#busca').addEventListener('input', e => { F.busca = e.target.value.trim().toLowerCase(); F.filas = 40; renderTabla(filtrar()); });
-$('#mas').addEventListener('click', () => { F.filas += 40; renderTabla(filtrar()); });
-function pagina(p) {
-  F.pag = p; $('#pg-res').hidden = p !== 'res'; $('#pg-eve').hidden = p !== 'eve';
-  $('#t-res').setAttribute('aria-selected', p === 'res'); $('#t-eve').setAttribute('aria-selected', p === 'eve'); if (p !== 'res') Rep.pausa(); actualiza();
-}
-$('#t-res').addEventListener('click', () => pagina('res')); $('#t-eve').addEventListener('click', () => pagina('eve'));
+$('#f-vista').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; F.vista = b.dataset.v; pintaControles(); Mapa.vista(); Mapa.encuadra(filtrar(), true); });
+$('#f-capa').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; F.capa = b.dataset.c; if (F.capa === 'den') F.sel = null; muestraSel(); pintaControles(); Mapa.vista(); renderLista(filtrar()); });
+$('#f-agr').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; F.agr = b.dataset.a; actualiza(); });
+$('#reset').addEventListener('click', () => { Object.assign(F, { magMin: -99, prof: [true, true, true], pais: -1, d0: null, d1: null, buscaPais: '', sel: null }); $('#s-busca').value = ''; Rep.fin(); actualiza(); });
 
 // ---------- estadísticas, KPI y resumen automático ----------
 function estad(idx) {
   const n = idx.length, o = { n }; if (!n) return o;
-  let im = idx[0], g5 = 0, sm = 0, sp = 0, sin = 0; const ps = new Map(), prof = [0, 0, 0];
-  for (const i of idx) { if (D.mag[i] > D.mag[im]) im = i; if (D.mag[i] >= 5) g5++; sm += D.mag[i]; sp += D.dep[i]; prof[claseProf(i)]++; if (D.pais[i] >= 0) ps.set(D.pais[i], (ps.get(D.pais[i]) || 0) + 1); else sin++; }
-  return Object.assign(o, { im, max: D.mag[im], g5, g5p: 100 * g5 / n, mmed: sm / n, pmed: sp / n, paises: ps.size, ps, sinp: 100 * sin / n, prof, con: n - sin });
+  let im = idx[0], g5 = 0, g7 = 0, sm = 0, sp = 0, sin = 0; const ps = new Map(), prof = [0, 0, 0];
+  for (const i of idx) { if (D.mag[i] > D.mag[im]) im = i; if (D.mag[i] >= 5) g5++; if (D.mag[i] >= 7) g7++; sm += D.mag[i]; sp += D.dep[i]; prof[claseProf(i)]++; if (D.pais[i] >= 0) ps.set(D.pais[i], (ps.get(D.pais[i]) || 0) + 1); else sin++; }
+  return Object.assign(o, { im, max: D.mag[im], g5, g7, g5p: 100 * g5 / n, mmed: sm / n, pmed: sp / n, paises: ps.size, ps, sinp: 100 * sin / n, prof, con: n - sin });
 }
-const TOT = estad(TODOS);
+const TOT = estad(TODOS), TOTMP = mediana(TODOS.map(i => D.dep[i]));
 const flecha = (v, ref, dig, ud = '') => { const d = v - ref; if (Math.abs(d) < Math.pow(10, -dig) / 2) return ''; return `<i>${d > 0 ? '▲' : '▼'}</i>${d > 0 ? '+' : '−'}${dec(Math.abs(d), dig)}${ud}`; };
 function renderKPI(idx, ctx) {
   const e = estad(idx), filtrado = idx.length !== N;
   $('#k1').textContent = miles(e.n); $('#k1d').innerHTML = ''; $('#k1s').textContent = filtrado ? `${pct(100 * e.n / N)} del total` : 'catálogo completo';
-  if (!e.n) { for (const k of ['k2', 'k3', 'k4', 'k5', 'k6']) { $('#' + k).textContent = '–'; $('#' + k + 'd').innerHTML = ''; $('#' + k + 's').textContent = 'sin eventos'; } drawSpark(ctx); return; }
+  if (!e.n) { for (const k of ['k2', 'k3', 'k4', 'k5', 'k6']) { $('#' + k).textContent = '–'; $('#' + k + 'd').innerHTML = ''; $('#' + k + 's').textContent = 'sin eventos'; } drawSparks(ctx); return; }
   $('#k2').textContent = dec(e.max); $('#k2d').textContent = filtrado && e.max !== TOT.max ? `total ${dec(TOT.max)}` : '';
-  $('#k2s').textContent = `${D.lugar[e.im] || 'sin descripción'} · ${fecha(D.t[e.im])}`; $('#k2s').title = $('#k2s').textContent;
+  $('#k2s').textContent = `${fecha(D.t[e.im])} · ${lugarCorto(D.lugar[e.im], 40)}`; $('#k2s').title = $('#k2s').textContent;
   $('#k3').textContent = miles(e.g5); $('#k3d').innerHTML = filtrado ? flecha(e.g5p, TOT.g5p, 1, ' pts') : ''; $('#k3s').textContent = `${pct(e.g5p)} de los eventos`;
-  $('#k4').textContent = dec(e.mmed, 2); $('#k4d').innerHTML = filtrado ? flecha(e.mmed, TOT.mmed, 2) : ''; $('#k4s').textContent = `mediana ${dec(mediana(idx.map(i => D.mag[i])), 1)}`;
-  $('#k5').innerHTML = `${dec(e.pmed)}<small>km</small>`; $('#k5d').innerHTML = filtrado ? flecha(e.pmed, TOT.pmed, 1, ' km') : ''; $('#k5s').textContent = `mediana ${dec(mediana(idx.map(i => D.dep[i])))} km`;
-  $('#k6').textContent = miles(e.paises); $('#k6d').textContent = filtrado && e.paises !== TOT.paises ? `de ${TOT.paises}` : ''; $('#k6s').textContent = `${pct(e.sinp)} de eventos sin país`;
+  const d0k = F.d0 !== null ? F.d0 : dMin, dias = F.d0 !== null ? F.d1 - F.d0 + 1 : dMax - dMin + 1, pd = new Float64Array(dias);
+  for (const i of idx) { const d = DAY[i] - d0k; if (d >= 0 && d < dias) pd[d]++; }
+  const tasa = e.n / dias, tasaTot = N / (dMax - dMin + 1), mp = mediana(idx.map(i => D.dep[i]));
+  $('#k4').textContent = dec(tasa, 1); $('#k4d').innerHTML = filtrado ? flecha(tasa, tasaTot, 1) : ''; $('#k4s').textContent = `mediana ${miles(mediana(pd))} · máximo ${miles(Math.max(...pd))}`;
+  $('#k5').innerHTML = `${dec(mp)}<small>km</small>`; $('#k5d').innerHTML = filtrado ? flecha(mp, TOTMP, 1, ' km') : ''; $('#k5s').textContent = `media ${dec(e.pmed)} km`;
+  $('#k6').textContent = miles(e.g7); $('#k6d').innerHTML = ''; $('#k6s').textContent = `${pct(100 * e.g7 / e.n)} de los eventos`;
   ['k3', 'k4', 'k5'].forEach(k => { $('#' + k + 'd').title = filtrado ? 'variación frente al conjunto de todos los eventos' : ''; });
-  drawSpark(ctx);
+  drawSparks(ctx);
 }
-function drawSpark(idx) {
-  const svg = $('#spark'); if (!idx.length) { svg.innerHTML = ''; return; }
-  const c = new Map(); for (const i of idx) { const k = mesClave(D.t[i]); c.set(k, (c.get(k) || 0) + 1); }
-  const ks = [...c.keys()].sort((a, b) => a - b), vals = []; for (let k = ks[0]; k <= ks[ks.length - 1]; k++) vals.push(c.get(k) || 0);
-  const w = 100, h = 14, mx = Math.max(...vals), bw = w / vals.length;
+function drawSparks(idx) {   // una minigráfica mensual en cada KPI
+  const ids = ['spark', 'sp2', 'sp3', 'sp4', 'sp5', 'sp6'];
+  if (!idx.length || !mesesDatos) { for (const id of ids) $('#' + id).innerHTML = ''; return; }
+  const pm = new Map(mesesDatos.map((k, j) => [k, j])), g = mesesDatos.map(() => []);
+  for (const i of idx) { const j = pm.get(mesClave(D.t[i])); if (j !== undefined) g[j].push(i); }
+  const dm = mesesDatos.map(k => new Date(Date.UTC(Math.floor(k / 12), k % 12 + 1, 0)).getUTCDate());
+  const S = [['spark', 'b', g.map(a => a.length)],
+    ['sp2', 'l', g.map(a => a.length ? Math.max(...a.map(i => D.mag[i])) : null)],
+    ['sp3', 'b', g.map(a => a.filter(i => D.mag[i] >= 5).length)],
+    ['sp4', 'b', g.map((a, j) => a.length / dm[j])],
+    ['sp5', 'l', g.map(a => a.length ? mediana(a.map(i => D.dep[i])) : null)],
+    ['sp6', 'b', g.map(a => a.filter(i => D.mag[i] >= 7).length)]];
+  for (const [id, tipo, v] of S) pintaSpark($('#' + id), tipo, v);
+}
+function pintaSpark(svg, tipo, vals) {
+  const w = 100, h = 14, ok = vals.filter(v => v !== null), mx = Math.max(...ok, 1e-9), mn = Math.min(...ok), bw = w / vals.length;
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.setAttribute('preserveAspectRatio', 'none');
-  svg.innerHTML = vals.map((v, j) => { const alto = Math.max(1.2, h * v / mx); return `<rect x="${(j * bw + bw * .12).toFixed(2)}" y="${(h - alto).toFixed(2)}" width="${(bw * .76).toFixed(2)}" height="${alto.toFixed(2)}" rx=".8" fill="${COL.c2}" opacity=".85"/>`; }).join('');
+  if (tipo === 'b') { svg.innerHTML = vals.map((v, j) => { const alto = v ? Math.max(1.2, h * v / mx) : .6; return `<rect x="${(j * bw + bw * .12).toFixed(2)}" y="${(h - alto).toFixed(2)}" width="${(bw * .76).toFixed(2)}" height="${alto.toFixed(2)}" rx=".8" fill="${COL.c2}" opacity="${v ? .8 : .25}"/>`; }).join(''); return; }
+  let d = '', pen = false;
+  vals.forEach((v, j) => { if (v === null) { pen = false; return; } const x = (j + .5) * bw, y = mx === mn ? h / 2 : 1.5 + (h - 3) * (1 - (v - mn) / (mx - mn)); d += `${pen ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`; pen = true; });
+  svg.innerHTML = `<path d="${d}" fill="none" stroke="${COL.c2}" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" opacity=".85"/>`;
 }
 function distKm(i, j) { const c = SP[i] * SP[j] + CP[i] * CP[j] * Math.cos(LAM[i] - LAM[j]); return 6371 * Math.acos(Math.max(-1, Math.min(1, c))); }
 function renderResumen(idx) {
@@ -438,15 +583,12 @@ function renderResumen(idx) {
   if (!e.n) { el.textContent = 'Ningún evento cumple los filtros actuales.'; return; }
   let d0 = Infinity, d1 = -Infinity; for (const i of idx) { if (DAY[i] < d0) d0 = DAY[i]; if (DAY[i] > d1) d1 = DAY[i]; }
   const filtrado = e.n !== N;
-  let s = `${filtrado ? 'Con los filtros actuales hay' : 'El catálogo recoge'} <b>${miles(e.n)} terremotos</b>${filtrado ? ` (${pct(100 * e.n / N)} del total)` : ''} entre el ${fechaDia(d0)} y el ${fechaDia(d1)}; el mayor, de <b>magnitud ${dec(e.max)}</b>, fue ${esc(lugarCorto(D.lugar[e.im]))} el ${fecha(D.t[e.im])}.`;
-  const extras = [];
-  if (e.max >= 7) {
-    let c = 0; for (const i of idx) { const dt = D.t[i] - D.t[e.im]; if (dt > 0 && dt <= 7 * DIA && distKm(i, e.im) < 400) c++; }
-    if (c >= 10) extras.push(`Tras ese terremoto se registraron <b>${miles(c)} eventos</b>${filtrado ? ' (con los filtros actuales)' : ''} en los 7 días siguientes a menos de 400 km (probables réplicas).`);
-  }
-  if (F.pais < 0 && e.con > 0) { const top = [...e.ps.entries()].sort((a, b) => b[1] - a[1])[0]; extras.push(`<b>${esc(D.paises[top[0]])}</b> concentra el ${pct(100 * top[1] / e.con)} de los eventos con país asignado (el ${pct(e.sinp)} no lo tiene).`); }
-  extras.push(`El ${pct(100 * e.prof[0] / e.n)} son superficiales (< 70 km) y el ${pct(100 * e.prof[2] / e.n)} profundos (≥ 300 km).`);
-  el.innerHTML = s + ' ' + extras.slice(0, 2).join(' ');
+  let s = `${filtrado ? 'Con los filtros actuales hay' : 'El catálogo recoge'} <b>${miles(e.n)} terremotos</b>${filtrado ? ` (${pct(100 * e.n / N)} del total)` : ''} entre el ${fechaDia(d0)} y el ${fechaDia(d1)}.`;
+  let c = 0;
+  if (e.max >= 7) for (const i of idx) { const dt = D.t[i] - D.t[e.im]; if (dt > 0 && dt <= 7 * DIA && distKm(i, e.im) < 400) c++; }
+  s += c >= 10 ? ` Tras el de <b>magnitud ${dec(e.max)}</b> (${fecha(D.t[e.im])}) hubo <b>${miles(c)} eventos</b> en 7 días a menos de 400 km: probables réplicas.`
+    : ` El mayor fue de <b>magnitud ${dec(e.max)}</b>, ${esc(lugarCorto(D.lugar[e.im]))}, el ${fecha(D.t[e.im])}.`;
+  el.innerHTML = s;
 }
 
 // ---------- Mapa en canvas (plano Natural Earth o globo ortográfico) ----------
@@ -458,12 +600,13 @@ const Mapa = (() => {
   const SX = neRaw(Math.PI, 0)[0], SY = neRaw(0, Math.PI / 2)[1], LON0 = 150 * DEG;
   const p2d = tieneD3 ? d3.geoProjection(neRaw).rotate([-150, 0]).precision(.5) : null;
   const p3d = tieneD3 ? d3.geoOrthographic().clipAngle(90).precision(.5) : null;
-  let W = 0, H = 0, DPR = 1, idx = [], cursor = null, pend = false, land = null, bordes = null, fs = 1, arr = null, anim = null;
+  const GRAT = tieneD3 ? d3.geoGraticule10() : null;
+  let mask = null, W = 0, H = 0, DPR = 1, idx = [], cursor = null, pend = false, land = null, bordes = null, fs = 1, arr = null, anim = null;
   const xs = new Float32Array(N), ys = new Float32Array(N);
   const V2 = { k: 1, px: 0, py: 0 }, V3 = { k: 1, lon: 140, lat: 15 };
   let s2 = 1, tx2 = 0, ty2 = 0, R3 = 1;
 
-  const pedir = () => { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; dibuja(); }); };
+  const pedir = () => { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; dibuja(!!(arr || anim)); }); };
   function ajusta() {
     const r = box.getBoundingClientRect(), w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height)); DPR = Math.min(2, window.devicePixelRatio || 1);
     if (w !== W || h !== H || cv.width !== Math.round(w * DPR)) { W = w; H = h; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }
@@ -497,7 +640,7 @@ const Mapa = (() => {
     for (let k = pasos; k >= 0; k--) { const p = -Math.PI / 2 + Math.PI * k / pasos, x = Math.PI * (0.8707 - 0.131979 * p * p + Math.pow(p, 4) * (-0.013791 + Math.pow(p, 4) * (0.003971 * p * p - 0.001529 * Math.pow(p, 4)))); ctx.lineTo(tx2 + s2 * x, ty2 - s2 * neRaw(0, p)[1]); }
     ctx.closePath();
   }
-  function fondo() {
+  function fondo(rap) {   // rap = true mientras se arrastra o gira: dibujo simplificado y más rápido
     const g3 = F.vista === '3d';
     if (!g3) { contorno2d(); ctx.fillStyle = '#0a0e13'; ctx.fill(); }
     else {
@@ -506,45 +649,72 @@ const Mapa = (() => {
       ctx.beginPath(); ctx.arc(W / 2, H / 2, R3, 0, TAU); ctx.fillStyle = gr; ctx.fill();
     }
     if (tieneD3) {
+      (g3 ? p3d : p2d).precision(rap ? 3 : .5);
       const proj = g3 ? p3d.rotate([-V3.lon, -V3.lat]).scale(R3).translate([W / 2, H / 2]) : p2d.scale(s2).translate([tx2, ty2]);
       const path = d3.geoPath(proj, ctx);
-      ctx.beginPath(); path(d3.geoGraticule10()); ctx.strokeStyle = 'rgba(120,140,160,.10)'; ctx.lineWidth = .6; ctx.stroke();
+      if (!rap) { ctx.beginPath(); path(GRAT); ctx.strokeStyle = 'rgba(120,140,160,.06)'; ctx.lineWidth = .6; ctx.stroke(); }
       if (land) { ctx.beginPath(); path(land); ctx.fillStyle = '#2b323d'; ctx.fill(); }
       if (bordes) { ctx.beginPath(); path(bordes); ctx.strokeStyle = 'rgba(160,170,185,.22)'; ctx.lineWidth = .5; ctx.stroke(); }
     }
-    if (g3) { ctx.save(); ctx.shadowColor = 'rgba(34,211,238,.45)'; ctx.shadowBlur = 16; ctx.beginPath(); ctx.arc(W / 2, H / 2, R3, 0, TAU); ctx.strokeStyle = 'rgba(34,211,238,.35)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.restore(); }
+    if (g3) { ctx.save(); ctx.shadowColor = 'rgba(34,211,238,.25)'; ctx.shadowBlur = 8; ctx.beginPath(); ctx.arc(W / 2, H / 2, R3, 0, TAU); ctx.strokeStyle = 'rgba(34,211,238,.25)'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); }
     else { contorno2d(); ctx.strokeStyle = '#242c37'; ctx.lineWidth = 1; ctx.stroke(); }
   }
-  function puntos() {
-    const m = idx.length, cd = cursor === null ? Infinity : Math.floor(cursor);
-    const pasada = (alfa, test) => {
-      ctx.globalAlpha = alfa; let b = -1; ctx.beginPath();
-      for (let j = 0; j < m; j++) {
-        const x = xs[j]; if (x !== x) continue; const i = idx[j];
-        if (x < -12 || x > W + 12 || ys[j] < -12 || ys[j] > H + 12) continue;
-        if (!test(i)) continue;
-        const c = CI[i]; if (c !== b) { if (b >= 0) ctx.fill(); ctx.fillStyle = COLORES[c]; ctx.beginPath(); b = c; }
-        const r = RAD[i] * fs; ctx.moveTo(x + r, ys[j]); ctx.arc(x, ys[j], r, 0, TAU);
-      }
-      ctx.fill();
-    };
-    if (cursor === null) pasada(.82, () => true);
-    else { pasada(.4, i => DAY[i] <= cd && cd - DAY[i] > 2); pasada(.95, i => DAY[i] <= cd && cd - DAY[i] <= 2); }
+  function densidad(cd) {   // capa de densidad: celdas hexagonales con el nº de eventos
+    const R = 9, s3 = Math.sqrt(3), m = idx.length, celdas = new Map(); let mx = 0;
+    for (let j = 0; j < m; j++) {
+      const x = xs[j]; if (x !== x) continue; const i = idx[j]; if (DAY[i] > cd || (mask && !mask[i])) continue;
+      const y = ys[j]; if (x < -R || x > W + R || y < -R || y > H + R) continue;
+      const q = (s3 / 3 * x - y / 3) / R, r = 2 / 3 * y / R, cy = -q - r;
+      let rx = Math.round(q), ry = Math.round(cy), rz = Math.round(r);
+      const ddx = Math.abs(rx - q), ddy = Math.abs(ry - cy), ddz = Math.abs(rz - r);
+      if (ddx > ddy && ddx > ddz) rx = -ry - rz; else if (ddy > ddz) ry = -rx - rz; else rz = -rx - ry;
+      const key = (rx + 4000) * 8192 + (rz + 4000), v = (celdas.get(key) || 0) + 1; celdas.set(key, v); if (v > mx) mx = v;
+    }
+    const lm = Math.log(mx + 1) || 1;
+    for (const [key, v] of celdas) {
+      const rz = key % 8192 - 4000, rx = Math.floor(key / 8192) - 4000, cx = R * s3 * (rx + rz / 2), cyy = R * 1.5 * rz, t = Math.log(v + 1) / lm;
+      ctx.beginPath(); for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3; k ? ctx.lineTo(cx + R * Math.cos(a), cyy + R * Math.sin(a)) : ctx.moveTo(cx + R * Math.cos(a), cyy + R * Math.sin(a)); }
+      ctx.closePath(); ctx.globalAlpha = .5 + .45 * t; ctx.fillStyle = DEN[Math.min(DEN.length - 1, Math.floor(t * DEN.length))]; ctx.fill();
+    }
     ctx.globalAlpha = 1;
+  }
+  function puntos(rap) {
+    const m = idx.length, cd = cursor === null ? Infinity : Math.floor(cursor);
+    if (F.capa === 'den') densidad(cd);
+    else {
+      const pasada = (alfa, test) => {   // un pase por franja de profundidad; cada punto es siempre un círculo
+        ctx.globalAlpha = alfa;
+        for (let k = 0; k < 3; k++) {
+          ctx.beginPath(); ctx.fillStyle = COLORES[k];
+          for (let j = 0; j < m; j++) {
+            const x = xs[j]; if (x !== x) continue; const i = idx[j]; if (CI[i] !== k) continue;
+            const y = ys[j]; if (x < -12 || x > W + 12 || y < -12 || y > H + 12) continue;
+            if (!test(i)) continue;
+            if (rap && F.vista === '2d' && m > 6000 && j % 3 && D.mag[i] < 5) continue;   // al arrastrar el plano se aligera dibujando menos puntos pequeños (siguen siendo círculos)
+            const r = RAD[i] * fs; ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, TAU);
+          }
+          ctx.fill();
+        }
+      };
+      if (mask) { pasada(.14, i => mask[i] === 0 && DAY[i] <= cd); pasada(.9, i => mask[i] === 1 && DAY[i] <= cd); }
+      else if (cursor === null) pasada(.72, () => true);
+      else { pasada(.4, i => DAY[i] <= cd && cd - DAY[i] > 2); pasada(.95, i => DAY[i] <= cd && cd - DAY[i] <= 2); }
+      ctx.globalAlpha = 1;
+    }
     if (cursor !== null) {   // destello de los terremotos grandes recién ocurridos
       for (let j = 0; j < m; j++) { const x = xs[j]; if (x !== x) continue; const i = idx[j]; if (D.mag[i] < 6 || DAY[i] > cd) continue; const edad = cursor - DAY[i]; if (edad > 2.5) continue;
-        ctx.beginPath(); ctx.arc(x, ys[j], RAD[i] * fs + 4 + edad * 10, 0, TAU); ctx.strokeStyle = `rgba(251,191,36,${(1 - edad / 2.5).toFixed(2)})`; ctx.lineWidth = 1.6; ctx.stroke(); }
+        ctx.beginPath(); ctx.arc(x, ys[j], RAD[i] * fs + 4 + edad * 10, 0, TAU); ctx.strokeStyle = `rgba(236,254,255,${(1 - edad / 2.5).toFixed(2)})`; ctx.lineWidth = 1.6; ctx.stroke(); }
     }
     if (F.sel !== null) { const p = posUno(F.sel); if (p) { ctx.beginPath(); ctx.arc(p[0], p[1], RAD[F.sel] * fs + 6, 0, TAU); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); } }
   }
-  function dibuja() {
+  function dibuja(rap) {
     ajusta(); if (!W) return; params(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
-    fondo(); proyecta(); puntos();
+    fondo(rap); proyecta(); puntos(rap);
   }
   // ---- interacción ----
-  function cerca(px, py) {
+  function cerca(px, py, tol = 4) {
     let mejor = -1, bs = 1; const m = idx.length, cd = cursor === null ? Infinity : Math.floor(cursor);
-    for (let j = 0; j < m; j++) { const x = xs[j]; if (x !== x) continue; const i = idx[j]; if (DAY[i] > cd) continue; const dx = x - px, dy = ys[j] - py, r = RAD[i] * fs + 4, s = (dx * dx + dy * dy) / (r * r); if (s < bs) { bs = s; mejor = i; } }
+    for (let j = 0; j < m; j++) { const x = xs[j]; if (x !== x) continue; const i = idx[j]; if (DAY[i] > cd) continue; const dx = x - px, dy = ys[j] - py, r = RAD[i] * fs + tol, s = (dx * dx + dy * dy) / (r * r); if (s < bs) { bs = s; mejor = i; } }
     return mejor;
   }
   function muestraTip(i, px, py) {
@@ -553,16 +723,16 @@ const Mapa = (() => {
     tip.hidden = false; const tw = tip.offsetWidth, th = tip.offsetHeight;
     tip.style.left = Math.max(4, Math.min(W - tw - 4, px + 14)) + 'px'; tip.style.top = Math.max(4, Math.min(H - th - 4, py + 14)) + 'px';
   }
-  box.addEventListener('pointerdown', e => { if (e.target.closest('.zoom,#sel')) return; try { box.setPointerCapture(e.pointerId); } catch (_) { } arr = { x: e.clientX, y: e.clientY, mov: 0 }; box.classList.add('arr'); tip.hidden = true; anim = null; });
+  box.addEventListener('pointerdown', e => { if (e.target.closest('.zoom,#sel,#zona-tag')) return; try { box.setPointerCapture(e.pointerId); } catch (_) { } arr = { x: e.clientX, y: e.clientY, mov: 0 }; box.classList.add('arr'); tip.hidden = true; anim = null; });
   box.addEventListener('pointermove', e => {
     const r = box.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
     if (arr) {
       const dx = e.clientX - arr.x, dy = e.clientY - arr.y; arr.x = e.clientX; arr.y = e.clientY; arr.mov += Math.abs(dx) + Math.abs(dy);
       if (F.vista === '2d') { V2.px += dx; V2.py += dy; } else { V3.lon -= dx / R3 / DEG; V3.lat = Math.max(-80, Math.min(80, V3.lat + dy / R3 / DEG)); }
       pedir();
-    } else if (e.pointerType === 'mouse') muestraTip(cerca(px, py), px, py);
+    } else if (e.pointerType === 'mouse' && F.capa !== 'den') muestraTip(cerca(px, py), px, py);
   });
-  const sueltaP = e => { if (!arr) return; const mov = arr.mov; arr = null; box.classList.remove('arr'); if (mov < 5) { const r = box.getBoundingClientRect(), i = cerca(e.clientX - r.left, e.clientY - r.top); Mapa.onSel(i >= 0 ? i : null); } };
+  const sueltaP = e => { if (!arr) return; const mov = arr.mov; arr = null; box.classList.remove('arr'); if (mov < 5 && F.capa !== 'den') { const r = box.getBoundingClientRect(), i = cerca(e.clientX - r.left, e.clientY - r.top, e.pointerType === 'touch' ? 18 : 4); Mapa.onSel(i >= 0 ? i : null); } };
   box.addEventListener('pointerup', sueltaP); box.addEventListener('pointercancel', () => { arr = null; box.classList.remove('arr'); });
   box.addEventListener('pointerleave', () => { tip.hidden = true; });
   box.addEventListener('wheel', e => { e.preventDefault(); const r = box.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.18 : 1 / 1.18, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
@@ -571,24 +741,68 @@ const Mapa = (() => {
     else V3.k = Math.max(.7, Math.min(6, V3.k * f));
     pedir();
   }
-  $('#z-in').addEventListener('click', () => zoom(1.4)); $('#z-out').addEventListener('click', () => zoom(1 / 1.4));
-  $('#z-rst').addEventListener('click', () => { V2.k = 1; V2.px = V2.py = 0; V3.k = 1; V3.lon = 140; V3.lat = 15; pedir(); });
-  // ---- animaciones (volar hasta un evento) ----
-  function vuela(i) {
-    params();
-    if (F.vista === '3d') {
-      let dl = D.lon[i] - V3.lon; while (dl > 180) dl -= 360; while (dl < -180) dl += 360;
-      const a = { lon: V3.lon, lat: V3.lat }, b = { lon: V3.lon + dl, lat: Math.max(-70, Math.min(70, D.lat[i])) };
-      if (reducido) { V3.lon = b.lon; V3.lat = b.lat; pedir(); return; }
-      anim = { t0: performance.now(), d: 650, paso: f => { V3.lon = a.lon + (b.lon - a.lon) * f; V3.lat = a.lat + (b.lat - a.lat) * f; } };
-    } else {
-      const k = Math.max(V2.k, 2.2), base = s2 / V2.k; let dl = LAM[i] - LON0; if (dl < -Math.PI) dl += TAU; else if (dl > Math.PI) dl -= TAU;
-      const a = { k: V2.k, px: V2.px, py: V2.py }, b = { k, px: -base * k * dl * XF[i], py: base * k * YN[i] };
-      if (reducido) { Object.assign(V2, b); pedir(); return; }
-      anim = { t0: performance.now(), d: 650, paso: f => { V2.k = a.k + (b.k - a.k) * f; V2.px = a.px + (b.px - a.px) * f; V2.py = a.py + (b.py - a.py) * f; } };
+  const tt = new Map(); let pinch = null;   // pellizco con dos dedos: zoom y desplazamiento
+  const par = () => { const [a, b] = [...tt.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; };
+  box.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; tt.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (tt.size === 2) { pinch = par(); arr = null; box.classList.remove('arr'); anim = null; tip.hidden = true; } });
+  box.addEventListener('pointermove', e => {
+    if (!tt.has(e.pointerId)) return; tt.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && tt.size === 2) {
+      const p = par(), r = box.getBoundingClientRect(), dx = p.cx - pinch.cx, dy = p.cy - pinch.cy;
+      if (Math.abs(p.d - pinch.d) > .5) zoom(p.d / pinch.d, p.cx - r.left, p.cy - r.top);
+      if (F.vista === '2d') { V2.px += dx; V2.py += dy; } else { V3.lon -= dx / R3 / DEG; V3.lat = Math.max(-80, Math.min(80, V3.lat + dy / R3 / DEG)); }
+      pinch = p; pedir();
     }
-    const bucle = ts => { if (!anim) return; let f = Math.min(1, (ts - anim.t0) / anim.d); f = f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2; anim.paso(f); dibuja(); if (f < 1) requestAnimationFrame(bucle); else anim = null; };
+  });
+  const finT = e => { tt.delete(e.pointerId); if (tt.size < 2) pinch = null; };
+  box.addEventListener('pointerup', finT); box.addEventListener('pointercancel', finT);
+  $('#z-mov').addEventListener('click', e => { const on = box.classList.toggle('mapa-activo'); e.currentTarget.setAttribute('aria-pressed', String(on)); });
+  $('#z-in').addEventListener('click', () => zoom(1.4)); $('#z-out').addEventListener('click', () => zoom(1 / 1.4));
+  $('#z-rst').addEventListener('click', () => encuadra(filtrar(), true));
+  // ---- animaciones de la vista: volar a un evento o encuadrar los eventos filtrados ----
+  const base2 = () => Math.min((W - 16) / (2 * SX), (H - 16) / (2 * SY));
+  const filtradoYa = () => F.magMin > -99 || F.prof.some(v => !v) || F.pais >= 0 || F.d0 !== null;
+  const firma = () => [F.magMin, F.prof.join(), F.pais, F.d0, F.d1].join('|');
+  let sigPrev = null;
+  function animaVista(b) {
+    const f2 = F.vista === '2d', v = f2 ? V2 : V3, a = f2 ? { k: V2.k, px: V2.px, py: V2.py } : { k: V3.k, lon: V3.lon, lat: V3.lat };
+    if (!f2) { let dl = b.lon - a.lon; while (dl > 180) dl -= 360; while (dl < -180) dl += 360; b = Object.assign({}, b, { lon: a.lon + dl }); }
+    if (Object.keys(b).every(k => Math.abs(a[k] - b[k]) < 1e-3)) return;
+    if (reducido || !W) { Object.assign(v, b); pedir(); return; }
+    anim = { t0: performance.now(), d: 700, paso: f => { for (const k in b) v[k] = a[k] + (b[k] - a[k]) * f; } };
+    const bucle = ts => { if (!anim) return; let f = Math.min(1, (ts - anim.t0) / anim.d); f = f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2; anim.paso(f); dibuja(f < 1); if (f < 1) requestAnimationFrame(bucle); else anim = null; };
     requestAnimationFrame(bucle);
+  }
+  function vuela(i) {   // acerca la vista a un evento concreto
+    ajusta(); params();
+    if (F.vista === '3d') animaVista({ k: Math.max(V3.k, 2.4), lon: D.lon[i], lat: Math.max(-70, Math.min(70, D.lat[i])) });
+    else { const k = Math.max(V2.k, 4), b2 = base2(); let dl = LAM[i] - LON0; if (dl < -Math.PI) dl += TAU; else if (dl > Math.PI) dl -= TAU; animaVista({ k, px: -b2 * k * dl * XF[i], py: b2 * k * YN[i] }); }
+  }
+  function encuadra(idxf, forzar, fuerza) {   // ajusta zoom y centro a la zona donde caen los eventos filtrados
+    const sig = firma(); if (!forzar && sig === sigPrev) return; sigPrev = sig;
+    ajusta(); if (!W) { sigPrev = null; return; } params();
+    const m = idxf.length, fil = fuerza || filtradoYa(), q = (A, p) => { const s = Float32Array.from(A).sort(); return s[Math.min(m - 1, Math.max(0, Math.floor(p * (m - 1))))]; };
+    const lo = m > 40 ? .01 : 0, hi = m > 40 ? .99 : 1;   // se ignoran los valores extremos (islas lejanas)
+    if (F.vista === '2d') {
+      let dest = { k: 1, px: 0, py: 0 };
+      if (fil && m) {
+        const X = new Float32Array(m), Y = new Float32Array(m);
+        for (let j = 0; j < m; j++) { const i = idxf[j]; let dl = LAM[i] - LON0; if (dl < -Math.PI) dl += TAU; else if (dl > Math.PI) dl -= TAU; X[j] = dl * XF[i]; Y[j] = YN[i]; }
+        const x0 = q(X, lo), x1 = q(X, hi), y0 = q(Y, lo), y1 = q(Y, hi), rx = Math.max(x1 - x0, .08), ry = Math.max(y1 - y0, .08), b2 = base2();
+        const k = Math.max(1, Math.min(m === 1 ? 5 : 10, .8 * Math.min(W / (b2 * rx), H / (b2 * ry))));
+        dest = { k, px: -b2 * k * (x0 + x1) / 2, py: b2 * k * (y0 + y1) / 2 };
+      }
+      animaVista(dest);
+    } else {
+      let dest = { k: 1, lon: 140, lat: 15 };
+      if (fil && m) {
+        let sx = 0, sy = 0, sz = 0; for (const i of idxf) { sx += CP[i] * Math.cos(LAM[i]); sy += CP[i] * Math.sin(LAM[i]); sz += SP[i]; }
+        const lon0 = Math.atan2(sy, sx), lat0 = Math.atan2(sz, Math.hypot(sx, sy)), sl = Math.sin(lat0), cl = Math.cos(lat0), ang = new Float32Array(m);
+        for (let j = 0; j < m; j++) { const i = idxf[j]; ang[j] = Math.acos(Math.max(-1, Math.min(1, sl * SP[i] + cl * CP[i] * Math.cos(LAM[i] - lon0)))); }
+        const th = Math.max(q(ang, hi), .03);
+        if (th <= 1.2) { const mn = Math.min(W, H); dest = { k: Math.max(1, Math.min(6, .44 * mn / (Math.sin(th) * (mn / 2 - 10)))), lon: lon0 / DEG, lat: Math.max(-75, Math.min(75, lat0 / DEG)) }; }
+      }
+      animaVista(dest);
+    }
   }
   // ---- carga del mapa base ----
   if (tieneD3) {
@@ -598,7 +812,7 @@ const Mapa = (() => {
   new ResizeObserver(() => pedir()).observe(box);
   // ---- vida continua: pulsos sobre los grandes terremotos, barrido de radar y giro automático del globo ----
   const cv2 = $('#cv2'), c2 = cv2.getContext('2d');
-  let ultInt = -1e9, tPrev = 0, tDib = 0, sobre = false;
+  let ultInt = -1e9, tPrev = 0, tDib = 0, tAn = 0, rotando = false, sobre = false;
   const marcaInt = () => { ultInt = performance.now(); };
   box.addEventListener('pointerenter', () => { sobre = true; }); box.addEventListener('pointerleave', () => { sobre = false; marcaInt(); });
   box.addEventListener('wheel', marcaInt, { passive: true }); box.addEventListener('pointerdown', marcaInt);
@@ -606,85 +820,109 @@ const Mapa = (() => {
     requestAnimationFrame(vivo);
     if (reducido || document.hidden || !W || !box.offsetParent) return;
     const dt = Math.min(64, ts - tPrev); tPrev = ts;
-    const quieto = !arr && !anim && !sobre && ts - ultInt > 3000 && F.sel === null;
-    if (F.vista === '3d' && quieto && (cursor === null) && ts - tDib > 30) { V3.lon += dt * 0.006; tDib = ts; dibuja(); }
+    const quieto = !arr && !anim && !sobre && ts - ultInt > 3000 && F.sel === null && !filtradoYa() && !mask;
+    const gira = F.vista === '3d' && quieto && cursor === null;
+    if (gira && ts - tDib > 40) { V3.lon += Math.min(100, ts - tDib) * 0.004; tDib = ts; rotando = true; dibuja(true); }
+    else if (rotando && !gira) { rotando = false; pedir(); }
+    if (ts - tAn < 33) return; tAn = ts;
     if (cv2.width !== cv.width || cv2.height !== cv.height) { cv2.width = cv.width; cv2.height = cv.height; }
     c2.setTransform(DPR, 0, 0, DPR, 0, 0); c2.clearRect(0, 0, W, H);
     const cd = cursor === null ? Infinity : Math.floor(cursor);
     // anillos que se expanden alrededor de los eventos más fuertes (idx va de menor a mayor magnitud)
     let n = 0;
-    for (let j = idx.length - 1; j >= 0 && n < 30; j--) {
-      const i = idx[j]; if (D.mag[i] < 6.3) break; if (DAY[i] > cd) continue;
+    for (let j = idx.length - 1; j >= 0 && n < 12; j--) {
+      const i = idx[j]; if (D.mag[i] < 7) break; if (DAY[i] > cd) continue;
       const p = posUno(i); if (!p || p[0] < -20 || p[0] > W + 20 || p[1] < -20 || p[1] > H + 20) continue; n++;
-      const r0 = RAD[i] * fs + 2, col = D.mag[i] >= 7 ? '251,191,36' : '236,254,255';
+      const r0 = RAD[i] * fs + 2, col = '236,254,255';
       for (let k = 0; k < 2; k++) {
         const f = ((ts / 2200) + k * 0.5 + i * 0.37) % 1;
-        c2.beginPath(); c2.arc(p[0], p[1], r0 + f * (D.mag[i] >= 7 ? 26 : 18), 0, TAU); c2.strokeStyle = `rgba(${col},${((1 - f) * 0.6).toFixed(3)})`; c2.lineWidth = 1.3; c2.stroke();
+        c2.beginPath(); c2.arc(p[0], p[1], r0 + f * 22, 0, TAU); c2.strokeStyle = `rgba(${col},${((1 - f) * 0.6).toFixed(3)})`; c2.lineWidth = 1.3; c2.stroke();
       }
     }
     if (F.sel !== null) { const p = posUno(F.sel); if (p) { const f = (ts / 1100) % 1; c2.beginPath(); c2.arc(p[0], p[1], RAD[F.sel] * fs + 6 + f * 16, 0, TAU); c2.strokeStyle = `rgba(255,255,255,${((1 - f) * 0.7).toFixed(3)})`; c2.lineWidth = 1.5; c2.stroke(); } }
-    if (F.vista === '2d') {   // línea de barrido tipo radar
-      const f = (ts / 9000) % 1, x = -40 + f * (W + 80), g = c2.createLinearGradient(x - 90, 0, x, 0);
-      g.addColorStop(0, 'rgba(34,211,238,0)'); g.addColorStop(1, 'rgba(34,211,238,.10)');
-      c2.fillStyle = g; c2.fillRect(x - 90, 0, 90, H); c2.fillStyle = 'rgba(34,211,238,.35)'; c2.fillRect(x, 0, 1, H);
-    }
   }
   requestAnimationFrame(vivo);
   return {
-    set(i) { idx = i; pedir(); }, cursor(c) { cursor = c; pedir(); }, vista() { anim = null; pedir(); }, vuela, redibuja: pedir, onSel() { },
+    set(i) { idx = i; pedir(); }, cursor(c) { cursor = c; pedir(); }, vista() { anim = null; pedir(); }, vuela, encuadra, enfoca(l) { mask = new Uint8Array(N); for (const i of l) mask[i] = 1; encuadra(l, true, true); }, sinZona() { if (mask) { mask = null; pedir(); } }, redibuja: pedir, onSel() { },
     cuenta(c) { const cd = Math.floor(c); let n = 0; for (const i of idx) if (DAY[i] <= cd) n++; return n; }
   };
 })();
 
-// ---------- selección de un evento (tarjeta fija sobre el mapa) ----------
+// ---------- selección de un evento (ficha fija sobre el mapa) ----------
 function muestraSel() {
   const c = $('#sel'); if (F.sel === null) { c.hidden = true; return; }
-  const i = F.sel;
-  c.innerHTML = `<button class="x" type="button" aria-label="Cerrar">✕</button><b>M${dec(D.mag[i])}</b> · ${Math.round(D.dep[i])} km<br>${esc(D.lugar[i] || 'Ubicación desconocida')}<br>${fecha(D.t[i])}${D.pais[i] >= 0 ? ' · ' + esc(D.paises[D.pais[i]]) : ''}`;
+  const i = F.sel, k = claseProf(i), d = new Date(D.t[i] * 1000);
+  let rep = '';
+  if (D.mag[i] >= 6) { let n = 0; for (let j = 0; j < N; j++) { const dt = D.t[j] - D.t[i]; if (dt > 0 && dt <= 7 * DIA && distKm(i, j) < 400) n++; } if (n) rep = `<div class="sel-r">${miles(n)} eventos en los 7 días siguientes a menos de 400 km</div>`; }
+  c.innerHTML = `<button class="x" type="button" aria-label="Cerrar">✕</button>
+    <div class="sel-c"><span class="sel-m" style="background:${PROF[k].c}">${dec(D.mag[i])}</span><div><b>${esc(D.lugar[i] || 'Ubicación desconocida')}</b><div class="sel-f">${fecha(D.t[i])} · ${dd(d.getUTCHours())}:${dd(d.getUTCMinutes())} UTC</div></div></div>
+    <div class="sel-d">Profundidad ${Math.round(D.dep[i])} km · ${PROF[k].n.toLowerCase()}${D.pais[i] >= 0 ? '<br>' + esc(D.paises[D.pais[i]]) : ''}<br>${dec(Math.abs(D.lat[i]), 2)}° ${D.lat[i] >= 0 ? 'N' : 'S'}, ${dec(Math.abs(D.lon[i]), 2)}° ${D.lon[i] >= 0 ? 'E' : 'O'}</div>${rep}`;
   c.hidden = false;
 }
-$('#sel').addEventListener('click', e => { if (e.target.closest('.x')) { F.sel = null; muestraSel(); Mapa.redibuja(); renderLista(filtrar()); } });
-Mapa.onSel = i => { F.sel = i; muestraSel(); Mapa.redibuja(); renderLista(filtrar()); };
+$('#sel').addEventListener('click', e => { if (e.target.closest('.x')) { F.sel = null; muestraSel(); Mapa.encuadra(filtrar(), true); Mapa.redibuja(); renderLista(filtrar()); } });
+Mapa.onSel = i => { const habia = F.sel !== null; F.sel = i; muestraSel(); if (i !== null) Mapa.vuela(i); else if (habia) Mapa.encuadra(filtrar(), true); Mapa.redibuja(); renderLista(filtrar()); };
 
 // ---------- mayores ----------
 function renderLista(idx) {
-  const top = idx.slice(-12).reverse();   // los datos llegan ordenados por magnitud ascendente
+  const top = idx.slice(-10).reverse(), colBadge = m => m >= 7 ? COL.c3 : m >= 6 ? COL.c2 : COL.c1;   // los datos llegan ordenados por magnitud ascendente
   $('#mayores').innerHTML = top.length ? top.map(i => `<button type="button" data-i="${i}" aria-pressed="${F.sel === i}">
-    <span class="mag" style="background:${colorMag(D.mag[i])}">${dec(D.mag[i])}</span>
+    <span class="mag" style="background:${colBadge(D.mag[i])}">${dec(D.mag[i])}</span>
     <span><span class="l1">${esc(D.lugar[i] || 'Ubicación desconocida')}</span><span class="l2">${fecha(D.t[i])} · ${Math.round(D.dep[i])} km${D.pais[i] >= 0 ? ' · ' + esc(D.paises[D.pais[i]]) : ''}</span></span></button>`).join('')
     : '<div class="vacio">Sin eventos con estos filtros</div>';
 }
 $('#mayores').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i;
-  F.sel = F.sel === i ? null : i; muestraSel(); if (F.sel !== null) Mapa.vuela(i); Mapa.redibuja(); renderLista(filtrar());
+  F.sel = F.sel === i ? null : i; muestraSel(); if (F.sel !== null) Mapa.vuela(i); else Mapa.encuadra(filtrar(), true); Mapa.redibuja(); renderLista(filtrar());
 });
 
 // ---------- plotly: utilidades ----------
 const base = (extra = {}) => Object.assign({
   paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', separators: ',.',
-  font: { family: FUENTE, size: 11, color: COL.texto2 }, margin: { l: 44, r: 10, t: 4, b: 32 },
+  font: { family: FUENTE, size: 12, color: COL.texto2 }, margin: { l: 44, r: 10, t: 4, b: 32 },
   hoverlabel: { bgcolor: '#1c212a', bordercolor: '#363e4b', font: { family: FUENTE, color: COL.texto } }, showlegend: false
-}, extra);
-const eje = (extra = {}) => Object.assign({ gridcolor: COL.rej, zeroline: false, linecolor: COL.borde, tickfont: { color: COL.texto2, size: 10.5 }, automargin: true }, extra);
-const tituloEje = t => ({ text: t, font: { color: COL.texto2, size: 11 }, standoff: 4 });
+}, TACTIL ? { dragmode: false } : {}, extra);
+const eje = (extra = {}) => Object.assign({ gridcolor: COL.rej, zeroline: false, linecolor: COL.borde, tickfont: { color: COL.texto2, size: 12 }, automargin: true }, extra);
+const tituloEje = t => ({ text: t, font: { color: COL.texto2, size: 12 }, standoff: 4 });
 const sinDatos = (id, msg = 'Sin eventos con estos filtros') => { Plotly.purge(id); $('#' + id).innerHTML = `<div class="vacio">${msg}</div>`; };
 const limpia = id => { if ($('#' + id + ' .vacio')) { Plotly.purge(id); $('#' + id).innerHTML = ''; return true; } return false; };
 const listo = {};
+const MESESL = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const titulo = (id, t) => { const e = $('#' + id); e.textContent = t; e.title = t; };
 
-// ---------- actividad diaria ----------
+// ---------- actividad (diaria o semanal) ----------
 function renderLinea(idx) {
-  if (!idx.length) return sinDatos('g-linea');
+  document.querySelectorAll('#f-agr button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.a === F.agr)));
+  if (!idx.length) { titulo('t-linea', 'Actividad'); return sinDatos('g-linea'); }
   if (limpia('g-linea')) listo.linea = false;
   const n = dMax - dMin + 1, c = [new Array(n).fill(0), new Array(n).fill(0), new Array(n).fill(0)];
   for (const i of idx) c[claseMag(D.mag[i])][DAY[i] - dMin]++;
-  const x = Array.from({ length: n }, (_, k) => (dMin + k) * MS), nombres = ['M < 5', 'M 5 – 5,9', 'M ≥ 6'], colores = [COL.c1, COL.c2, COL.c3];
-  const trazas = c.map((y, k) => ({ type: 'bar', x, y, name: nombres[k], marker: { color: colores[k], line: { color: COL.sup, width: .5 } }, hovertemplate: `%{x|%d/%m/%Y}<br>${nombres[k]}: %{y:,} eventos<extra></extra>` }));
-  let pico = 0, pk = 0; for (let k = 0; k < n; k++) { const t = c[0][k] + c[1][k] + c[2][k]; if (t > pico) { pico = t; pk = k; } }
+  const tot = new Array(n); for (let k = 0; k < n; k++) tot[k] = c[0][k] + c[1][k] + c[2][k];
+  let pico = 0, pk = 0; for (let k = 0; k < n; k++) if (tot[k] > pico) { pico = tot[k]; pk = k; }
+  const cm = new Map(); for (const i of idx) { const k = mesClave(D.t[i]); cm.set(k, (cm.get(k) || 0) + 1); }
+  let mk = -1, mv = 0; for (const [k, v] of cm) if (v > mv) { mv = v; mk = k; }
+  const cuota = 100 * mv / idx.length;
+  titulo('t-linea', n > 60 && cm.size > 3 && cuota >= 12 ? `${MESESL[mk % 12]} concentra el ${pct(cuota)} de los eventos` : `Pico el ${fechaDia(dMin + pk)} con ${miles(pico)} eventos`);
+  // agregación: por día o por semanas de 7 días
+  const sem = F.agr === 'sem', paso = sem ? 7 : 1, nb = Math.ceil(n / paso);
+  const agr = a => { if (!sem) return a; const o = new Array(nb).fill(0); for (let k = 0; k < n; k++) o[Math.floor(k / 7)] += a[k]; return o; };
+  const cb = c.map(agr), tb = agr(tot), med = mediana(tb), picoB = Math.max(...tb), pkB = tb.indexOf(picoB);
+  const x = Array.from({ length: nb }, (_, k) => (dMin + k * paso) * MS), nombres = ['M < 5', 'M 5 – 5,9', 'M ≥ 6'], colores = [COL.gris, COL.c1, COL.c3];
+  const unidad = sem ? 'semana' : 'día', estrecho = $('#g-linea').offsetWidth < 440;
+  $('#sub-linea').textContent = `Terremotos por ${unidad}, apilados por magnitud. Rombo blanco = terremoto de M ≥ 7; línea discontinua = mediana.`;
+  const trazas = cb.map((y, k) => ({ type: 'bar', x, y, name: nombres[k], marker: { color: colores[k], line: { color: COL.sup, width: .5 } }, hovertemplate: `%{x|%d/%m/%Y}<br>${nombres[k]}: %{y:,} eventos<extra></extra>` }));
+  const gr = idx.filter(i => D.mag[i] >= 7);
+  if (gr.length) {   // los terremotos de M ≥ 7 marcados sobre su barra
+    const pos = i => Math.floor((DAY[i] - dMin) / paso);
+    trazas.push({ type: 'scatter', mode: 'markers', name: 'M ≥ 7', x: gr.map(i => x[pos(i)]), y: gr.map(i => tb[pos(i)] + picoB * .08),
+      customdata: gr.map(i => [dec(D.mag[i]), fecha(D.t[i]), D.lugar[i] || '']), marker: { symbol: 'diamond', size: 9, color: COL.c3, line: { color: COL.sup, width: 1.5 } },
+      hovertemplate: '<b>M%{customdata[0]}</b> · %{customdata[1]}<br>%{customdata[2]}<extra></extra>' });
+  }
+  if (nb > 5 && med > 0) trazas.push({ type: 'scatter', mode: 'lines', x: [x[0], x[nb - 1]], y: [med, med], name: estrecho ? `mediana: ${miles(med)}` : `mediana ${sem ? 'semanal' : 'diaria'}: ${miles(med)}`, line: { color: COL.texto, width: 1.2, dash: 'dash' }, hoverinfo: 'skip' });
   const shapes = F.d0 !== null ? [{ type: 'rect', xref: 'x', yref: 'paper', x0: (F.d0 - .5) * MS, x1: (F.d1 + .5) * MS, y0: 0, y1: 1, fillcolor: 'rgba(34,211,238,.14)', line: { color: COL.c2, width: 1, dash: 'dot' }, layer: 'below' }] : [];
-  Plotly.react('g-linea', trazas, base({ barmode: 'stack', bargap: .1, dragmode: 'select', selectdirection: 'h', shapes, showlegend: true,
-    legend: { orientation: 'h', x: 1, xanchor: 'right', y: 1.02, yanchor: 'bottom', font: { color: COL.texto2, size: 10.5 } }, margin: { l: 44, r: 8, t: 18, b: 24 },
-    xaxis: eje({ type: 'date', tickformat: '%d/%m', showgrid: false }), yaxis: eje({ title: tituloEje('Eventos') }),
-    annotations: pico ? [{ x: (dMin + pk) * MS, y: pico, text: `Pico ${fechaDia(dMin + pk)} · ${miles(pico)}`, showarrow: false, yshift: 10, font: { color: COL.texto2, size: 10.5 } }] : [] }), CFG).then(() => {
+  Plotly.react('g-linea', trazas, base({ barmode: 'stack', bargap: .1, dragmode: TACTIL ? false : 'select', selectdirection: 'h', shapes, showlegend: true,
+    legend: estrecho ? { orientation: 'h', x: 0, xanchor: 'left', y: 1.02, yanchor: 'bottom', entrywidth: 84, entrywidthmode: 'pixels', font: { color: COL.texto2, size: 12 } } : { orientation: 'h', x: 1, xanchor: 'right', y: 1.02, yanchor: 'bottom', font: { color: COL.texto2, size: 12 } }, margin: { l: 44, r: 8, t: estrecho ? 50 : 18, b: 24 },
+    xaxis: eje({ type: 'date', tickformat: '%d/%m', showgrid: false }), yaxis: eje({ title: tituloEje(`Eventos por ${unidad}`) }),
+    annotations: picoB ? [{ x: x[pkB], y: picoB, text: `Pico ${fechaDia(dMin + pkB * paso)}${sem ? ' (semana)' : ''} · ${miles(picoB)}`, showarrow: false, yshift: 14, font: { color: COL.texto2, size: 12 } }] : [] }), CFG).then(() => {
     Rep.linea();
     if (listo.linea) return; listo.linea = true; const g = $('#g-linea');
     g.on('plotly_selected', ev => {
@@ -695,53 +933,88 @@ function renderLinea(idx) {
       F.d0 = a; F.d1 = b; F.filas = 40; actualiza();
     });
     g.on('plotly_deselect', () => { if (F.d0 !== null) { F.d0 = F.d1 = null; actualiza(); } });
+    g.on('plotly_click', ev => {   // tocar una barra filtra ese día (o esa semana)
+      const p = ev.points && ev.points[0]; if (!p || p.data.type !== 'bar') return;
+      const d = Math.round((typeof p.x === 'number' ? p.x : Date.parse(String(p.x).replace(' ', 'T') + (String(p.x).endsWith('Z') ? '' : 'Z'))) / MS);
+      F.d0 = d; F.d1 = F.agr === 'sem' ? Math.min(dMax, d + 6) : d; actualiza();
+    });
   });
 }
 
-// ---------- países ----------
+// ---------- países (el ranking vive en el filtro lateral; aquí solo se indica la cobertura) ----------
 function renderPaises(idx) {
-  const c = new Map(); let con = 0; for (const i of idx) { const p = D.pais[i]; if (p >= 0) { c.set(p, (c.get(p) || 0) + 1); con++; } }
-  $('#d-pais').textContent = idx.length ? `${pct(100 * con / idx.length)} con país · pulsa para filtrar` : '';
-  const top = [...c.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
-  if (!top.length) return sinDatos('g-pais', 'Sin eventos con país asignado');
-  if (limpia('g-pais')) listo.pais = false;
-  Plotly.react('g-pais', [{ type: 'bar', orientation: 'h', x: top.map(t => t[1]), y: top.map(t => D.paises[t[0]]), customdata: top.map(t => t[0]),
-    marker: { color: top.map(t => t[0] === F.pais ? COL.c3 : COL.c2) }, text: top.map(t => miles(t[1])), textposition: 'outside', cliponaxis: false, textfont: { color: COL.texto2, size: 10.5 }, hovertemplate: '%{y}: %{x:,} eventos<extra></extra>' }],
-    base({ margin: { l: 86, r: 30, t: 2, b: 22 }, bargap: .3, xaxis: eje({ range: [0, top[0][1] * 1.18], showgrid: false, showticklabels: false }), yaxis: eje({ autorange: 'reversed', showgrid: false }) }), CFG).then(() => {
-    if (listo.pais) return; listo.pais = true;
-    $('#g-pais').on('plotly_click', ev => { const p = ev.points[0].customdata; F.pais = F.pais === p ? -1 : p; F.filas = 40; actualiza(); });
-  });
+  let con = 0; for (const i of idx) if (D.pais[i] >= 0) con++;
+  $('#d-pais').textContent = idx.length ? `${pct(100 * con / idx.length)} de los eventos tiene país` : '';
 }
 
-// ---------- Gutenberg–Richter ----------
-function renderGR(idx) {
-  const m = idx.map(i => D.mag[i]);
-  if (m.length < 30) return sinDatos('g-gr', 'Hacen falta al menos 30 eventos');
-  limpia('g-gr');
-  let lo = Infinity, hi = -Infinity; for (const v of m) { if (v < lo) lo = v; if (v > hi) hi = v; }
-  const b0 = Math.round(lo * 10), b1 = Math.round(hi * 10), cont = new Array(b1 - b0 + 1).fill(0);
-  for (const v of m) cont[Math.round(v * 10) - b0]++;
-  const x = [], y = []; let acum = 0; for (let k = cont.length - 1; k >= 0; k--) { acum += cont[k]; x.unshift((b0 + k) / 10); y.unshift(acum); }
-  const trazas = [{ type: 'scatter', mode: 'markers', x, y, marker: { color: COL.c2, size: 5, line: { color: COL.sup, width: 1 } }, hovertemplate: 'M ≥ %{x:.1f}: %{y:,} eventos<extra></extra>' }];
-  const Mc = Math.max(4.5, lo), sel = m.filter(v => v >= Mc); let nota = [];
-  if (sel.length >= 50) {
-    const b = Math.LOG10E / (media(sel) - (Mc - .05)), a = Math.log10(sel.length) + b * Mc;
-    trazas.push({ type: 'scatter', mode: 'lines', x: [Mc, hi], y: [Math.pow(10, a - b * Mc), Math.pow(10, a - b * hi)], line: { color: COL.texto2, width: 1.5, dash: 'dash' }, hoverinfo: 'skip' });
-    nota = [{ xref: 'paper', yref: 'paper', x: .98, y: .96, xanchor: 'right', yanchor: 'top', showarrow: false, align: 'right', text: `<b>b ≈ ${dec(b, 2)}</b><br><span style="color:${COL.texto3}">M ≥ ${dec(Mc)}</span>`, font: { color: COL.texto, size: 12 } }];
-  }
-  Plotly.react('g-gr', trazas, base({ margin: { l: 46, r: 8, t: 4, b: 34 }, annotations: nota,
-    xaxis: eje({ title: tituloEje('Magnitud') }), yaxis: eje({ type: 'log', range: [Math.log10(.8), Math.log10(y[0] * 1.5)], title: tituloEje('Eventos con magnitud ≥ M') }) }), CFG);
-}
-
-// ---------- dispersión ----------
+// ---------- dispersión: un punto por evento, coloreado por franja de profundidad (igual que el filtro) ----------
 function renderDisp(idx) {
-  if (!idx.length) return sinDatos('g-disp');
+  if (!idx.length) { titulo('t-disp', 'Magnitud y profundidad'); return sinDatos('g-disp'); }
   limpia('g-disp');
-  const x = [], y = [], cd = [];
-  for (const i of idx) { x.push(D.mag[i] + (((i * 9301 + 49297) % 233280) / 233280 - .5) * .08); y.push(D.dep[i]); cd.push([D.mag[i].toFixed(1).replace('.', ','), Math.round(D.dep[i]), D.lugar[i] || '']); }
-  Plotly.react('g-disp', [{ type: 'scattergl', mode: 'markers', x, y, customdata: cd, marker: { color: COL.c2, size: 3.5, opacity: .32 }, hovertemplate: '<b>M%{customdata[0]}</b> · %{customdata[1]} km<br>%{customdata[2]}<extra></extra>' }],
-    base({ margin: { l: 46, r: 8, t: 4, b: 34 }, xaxis: eje({ title: tituloEje('Magnitud') }), yaxis: eje({ autorange: 'reversed', title: tituloEje('Profundidad (km)') }),
-      shapes: [70, 300].map(v => ({ type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y', y0: v, y1: v, line: { color: COL.borde, width: 1, dash: 'dot' } })) }), CFG);
+  const e = estad(idx), kd = e.prof.indexOf(Math.max(...e.prof));
+  titulo('t-disp', `${pct(100 * e.prof[kd] / e.n)} a ${['menos de 70 km', '70 – 300 km', 'más de 300 km'][kd]}`);
+  const grupos = [[], [], []]; let dmax = 0; for (const i of idx) { grupos[claseProf(i)].push(i); if (D.dep[i] > dmax) dmax = D.dep[i]; }
+  const tope = Math.max(Math.ceil(dmax * 1.04 / 50) * 50, 350);
+  const trazas = grupos.map((g, k) => ({ type: 'scattergl', mode: 'markers', name: PROF[k].n,
+    x: g.map(i => D.mag[i] + (((i * 9301 + 49297) % 233280) / 233280 - .5) * .08), y: g.map(i => D.dep[i]), customdata: g.map(i => [D.mag[i].toFixed(1).replace('.', ','), Math.round(D.dep[i]), D.lugar[i] || '']),
+    marker: { color: PROF[k].c, size: 3.5, opacity: .4 }, hovertemplate: '<b>M%{customdata[0]}</b> · %{customdata[1]} km<br>%{customdata[2]}<extra></extra>' }));
+  const bandas = [[0, 70], [70, 300], [300, tope]], rgb = ['217,89,38', '25,158,112', '144,133,233'];
+  const shapes = bandas.map((b, k) => ({ type: 'rect', xref: 'paper', x0: 0, x1: 1, yref: 'y', y0: b[0], y1: b[1], fillcolor: `rgba(${rgb[k]},.06)`, line: { width: 0 }, layer: 'below' }));
+  const notas = bandas.map((b, k) => ({ xref: 'paper', x: .99, xanchor: 'right', yref: 'y', y: (b[0] + b[1]) / 2, yanchor: 'middle', showarrow: false, text: `<span style="color:${PROF[k].c}">■</span> ${PROF[k].n} · ${pct(100 * e.prof[k] / e.n)}`, font: { color: COL.texto, size: 12 } }));
+  Plotly.react('g-disp', trazas, base({ margin: { l: 46, r: 8, t: 4, b: 34 }, shapes, annotations: notas, xaxis: eje({ title: tituloEje('Magnitud') }), yaxis: eje({ range: [tope, 0], title: tituloEje('Profundidad (km)') }) }), CFG);
+}
+
+// ---------- zonas más activas (focos de 8° × 8° con su entorno inmediato, incluidas las del mar) ----------
+let zonasMapa = new Map(), zonasNom = new Map(), zonaSel = null, zonaSig = '';
+function quitaZona() { zonaSel = null; Mapa.sinZona(); $('#zona-tag').hidden = true; Mapa.encuadra(filtrar(), true); renderZonas(filtrar()); }
+$('#zt-x').addEventListener('click', quitaZona);
+const firmaFiltros = () => [F.magMin, F.prof.join(), F.pais, F.d0, F.d1].join('|');
+function renderZonas(idx) {
+  titulo('t-zon', 'Zonas más activas'); $('#sub-zon').textContent = 'Focos con más terremotos, con su entorno cercano. Pulsa uno para acercar el mapa.';
+  if (zonaSel !== null && zonaSig !== firmaFiltros()) { zonaSel = null; Mapa.sinZona(); $('#zona-tag').hidden = true; }
+  if (idx.length < 30) { zonasMapa = new Map(); return sinDatos('g-zon', 'Hacen falta al menos 30 eventos'); }
+  if (limpia('g-zon')) listo.zon = false;
+  const celdas = new Map();   // cuadrícula de 8°: clave = fila * 100 + columna (45 columnas, con el corte en 32° O)
+  for (const i of idx) {
+    const f = Math.floor((D.lat[i] + 90) / 8), c = Math.floor(((D.lon[i] + 32 + 360) % 360) / 8), k = f * 100 + c;
+    let z = celdas.get(k); if (!z) celdas.set(k, z = { k, f, c, lista: [] }); z.lista.push(i);
+  }
+  const usada = new Set(), zonas = [];   // cada foco absorbe las celdas vecinas que aún no son de otro foco
+  for (const z of [...celdas.values()].sort((a, b) => b.lista.length - a.lista.length)) {
+    if (usada.has(z.k)) continue;
+    const lista = z.lista.slice(); usada.add(z.k);
+    for (let df = -1; df <= 1; df++) for (let dc = -1; dc <= 1; dc++) {
+      const k2 = (z.f + df) * 100 + (z.c + dc + 45) % 45, v = celdas.get(k2); if (v && !usada.has(k2)) { usada.add(k2); for (const i of v.lista) lista.push(i); }
+    }
+    zonas.push({ k: z.k, lista });
+  }
+  const top = zonas.sort((a, b) => b.lista.length - a.lista.length).slice(0, 7);
+  zonasMapa = new Map(top.map(z => [z.k, z.lista]));
+  const corto = $('#g-zon').offsetWidth < 380 ? 17 : 25, izq = corto < 20 ? 108 : 150;
+  const nombre = z => {
+    const m = new Map(); let mmax = 0, la = 0, lo = 0;
+    for (const i of z.lista) { if (D.mag[i] > mmax) { mmax = D.mag[i]; la = D.lat[i]; lo = D.lon[i]; } if (D.lugar[i]) { const nm = lugarCorto(D.lugar[i], 40).replace(/^the /i, ''); m.set(nm, (m.get(nm) || 0) + 1); } }
+    z.mmax = mmax; const t = [...m.entries()].sort((a, b) => b[1] - a[1])[0];
+    const n = t ? t[0] : `${dec(Math.abs(la), 0)}° ${la >= 0 ? 'N' : 'S'}, ${dec(Math.abs(lo), 0)}° ${lo >= 0 ? 'E' : 'O'}`;
+    return n.length > corto + 1 ? n.slice(0, corto) + '…' : n;
+  };
+  const etiquetas = top.map(nombre); zonasNom = new Map(top.map((z, j) => [z.k, etiquetas[j]]));
+  const suma = top.reduce((a, z) => a + z.lista.length, 0);
+  titulo('t-zon', `${top.length} zonas = el ${pct(100 * suma / idx.length)} de los eventos`);
+  const pos = top.map((_, j) => j), cuentas = top.map(z => z.lista.length);
+  Plotly.react('g-zon', [{ type: 'bar', orientation: 'h', x: cuentas, y: pos, customdata: top.map(z => [z.k, dec(z.mmax)]), marker: { color: top.map(z => z.k === zonaSel ? COL.c3 : COL.c1) },
+      text: cuentas.map(n => miles(n)), textposition: 'outside', cliponaxis: false, textfont: { color: COL.texto2, size: 12 }, hovertemplate: '%{text} terremotos · el mayor, M%{customdata[1]}<extra></extra>' }],
+    base({ margin: { l: izq, r: 36, t: 2, b: 6 }, bargap: .25, xaxis: eje({ range: [0, Math.max(...cuentas) * 1.12], showgrid: false, showticklabels: false }),
+      yaxis: eje({ autorange: 'reversed', tickvals: pos, ticktext: etiquetas, showgrid: false }) }), CFG).then(() => {
+    if (listo.zon) return; listo.zon = true;
+    $('#g-zon').on('plotly_click', ev => {
+      const k = ev.points[0].customdata[0];
+      if (zonaSel === k) { quitaZona(); return; }
+      zonaSel = k; zonaSig = firmaFiltros(); Mapa.enfoca(zonasMapa.get(k));
+      $('#zt-n').textContent = zonasNom.get(k); $('#zt-c').textContent = '· ' + miles(zonasMapa.get(k).length) + ' eventos'; $('#zona-tag').hidden = false;
+      renderZonas(filtrar());
+    });
+  });
 }
 
 // ---------- reproducción temporal ----------
@@ -779,41 +1052,7 @@ const Rep = (() => {
   return { pausa() { if (on) { on = false; pinta(); } }, fin, linea, refresca() { ajustaRango(); pinta(); } };
 })();
 
-// ---------- tabla ----------
-const COLS = [{ k: 't', t: 'Fecha (UTC)' }, { k: 'mag', t: 'Magnitud', num: 1 }, { k: 'dep', t: 'Profundidad (km)', num: 1 }, { k: 'lugar', t: 'Lugar' }, { k: 'pais', t: 'País' }];
-function renderTabla(idx) {
-  $('#cab-tabla').innerHTML = COLS.map(c => `<th scope="col" class="${c.num ? 'num' : ''}" data-k="${c.k}" tabindex="0" ${F.orden.col === c.k ? `aria-sort="${F.orden.dir > 0 ? 'ascending' : 'descending'}"` : ''}>${c.t} ${F.orden.col === c.k ? (F.orden.dir > 0 ? '▲' : '▼') : ''}</th>`).join('');
-  let f = idx; if (F.busca) f = f.filter(i => (D.lugar[i] + ' ' + (D.pais[i] >= 0 ? D.paises[D.pais[i]] : '')).toLowerCase().includes(F.busca));
-  const { col, dir } = F.orden, v = i => col === 'pais' ? (D.pais[i] >= 0 ? D.paises[D.pais[i]] : '') : D[col][i];
-  f = f.slice().sort((a, b) => { const x = v(a), y = v(b); return (typeof x === 'string' ? x.localeCompare(y, 'es') : x - y) * dir; });
-  $('#d-tabla').textContent = 'ordena pulsando las cabeceras';
-  $('#n-filas').textContent = `${miles(f.length)} eventos${F.busca ? ' que coinciden' : ''}`;
-  $('#filas').innerHTML = f.slice(0, F.filas).map(i => `<tr><td>${fecha(D.t[i])}</td><td class="num"><b>${dec(D.mag[i])}</b></td><td class="num">${dec(D.dep[i])}</td><td class="lugar">${esc(D.lugar[i] || '—')}</td><td>${D.pais[i] >= 0 ? esc(D.paises[D.pais[i]]) : '—'}</td></tr>`).join('');
-  $('#mas').style.display = f.length > F.filas ? '' : 'none';
-}
-const ordena = th => { if (!th) return; const k = th.dataset.k; F.orden = { col: k, dir: F.orden.col === k ? -F.orden.dir : (k === 'lugar' || k === 'pais' ? 1 : -1) }; renderTabla(filtrar()); };
-$('#cab-tabla').addEventListener('click', e => ordena(e.target.closest('th')));
-$('#cab-tabla').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ordena(e.target.closest('th')); } });
-
-// ---------- animación de la interfaz: reloj, sismógrafo y contadores ----------
-const relojEl = $('#reloj');
-const tickReloj = () => { const d = new Date(); relojEl.textContent = `${dd(d.getUTCHours())}:${dd(d.getUTCMinutes())}:${dd(d.getUTCSeconds())}`; };
-tickReloj(); setInterval(tickReloj, 1000);
-(() => {   // sismógrafo: traza que se desplaza con ráfagas cuya amplitud sale de magnitudes reales del catálogo
-  const cvs = $('#sismo'); if (!cvs || reducido) return; const g = cvs.getContext('2d'), w = cvs.width, h = cvs.height, buf = new Float32Array(w);
-  let fase = 0, rafaga = 0, ult = 0;
-  const lanza = () => { rafaga = Math.max(0.15, (D.mag[(Math.random() * N) | 0] - 3) / 5); setTimeout(lanza, 1800 + Math.random() * 4200); };
-  setTimeout(lanza, 900);
-  const paso = ts => {
-    requestAnimationFrame(paso); if (document.hidden || !cvs.offsetParent || ts - ult < 40) return; ult = ts;
-    fase += 1; rafaga *= 0.93; buf.copyWithin(0, 2);
-    for (let k = 2; k > 0; k--) buf[w - k] = (Math.random() - .5) * 0.18 + Math.sin(fase * 0.9) * rafaga * (0.6 + Math.random() * 0.4);
-    g.clearRect(0, 0, w, h); g.beginPath();
-    for (let x = 0; x < w; x++) { const y = h / 2 + buf[x] * h * 0.46; x ? g.lineTo(x, y) : g.moveTo(x, y); }
-    g.strokeStyle = '#22d3ee'; g.lineWidth = 1.6; g.stroke();
-  };
-  requestAnimationFrame(paso);
-})();
+// ---------- animación de la interfaz: contadores ----------
 const KIDS = ['k1', 'k2', 'k3', 'k4', 'k5', 'k6'];
 function contadores() {   // los números suben o bajan hasta su valor nuevo
   for (const id of KIDS) {
@@ -832,16 +1071,14 @@ let pendiente = false;
 function actualiza() { if (pendiente) return; pendiente = true; setTimeout(() => { pendiente = false; pinta(); }, 0); }
 function pinta() {
   const idx = filtrar(), ctx = filtrar('fecha');
-  $('#n-vis').textContent = miles(idx.length);
+  $('#n-vis').textContent = miles(idx.length); $('#n-vis2').textContent = miles(idx.length);
   pintaControles();
-  if (F.pag === 'res') {
-    if (F.sel !== null && !idx.includes(F.sel)) { F.sel = null; muestraSel(); }
-    renderKPI(idx, ctx); contadores(); renderResumen(idx); Mapa.set(idx); Rep.refresca(); renderLista(idx); renderLinea(ctx); renderPaises(idx); renderGR(idx); renderDisp(idx);
-  } else renderTabla(idx);
+  if (F.sel !== null && !idx.includes(F.sel)) { F.sel = null; muestraSel(); }
+  renderKPI(idx, ctx); contadores(); renderResumen(idx); Mapa.set(idx); Rep.refresca(); renderLista(idx); renderLinea(ctx); renderPaises(idx); renderDisp(idx); renderZonas(idx); Mapa.encuadra(idx);
 }
 let tmr = null;
-const ro = new ResizeObserver(() => { clearTimeout(tmr); tmr = setTimeout(() => { ['g-pais', 'g-linea', 'g-gr', 'g-disp'].forEach(id => { const el = document.getElementById(id); if (el && el.data && el.offsetWidth) Plotly.Plots.resize(el); }); Rep.linea(); }, 120); });
-['g-pais', 'g-linea', 'g-gr', 'g-disp'].forEach(id => ro.observe(document.getElementById(id)));
+const ro = new ResizeObserver(() => { clearTimeout(tmr); tmr = setTimeout(() => { ['g-linea', 'g-disp', 'g-zon'].forEach(id => { const el = document.getElementById(id); if (el && el.data && el.offsetWidth) Plotly.Plots.resize(el); }); Rep.linea(); }, 120); });
+['g-linea', 'g-disp', 'g-zon'].forEach(id => ro.observe(document.getElementById(id)));
 pinta();
 })();
 </script>
