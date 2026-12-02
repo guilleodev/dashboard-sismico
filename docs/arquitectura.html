@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0d11">
+<title>Arquitectura · Dashboard Sísmico 2025</title>
+<meta name="description" content="Cómo está montado el Dashboard Sísmico 2025: base de datos en AWS accesible solo por un túnel SSH cifrado, Jupyter en Docker y un dashboard estático publicado en Netlify.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwYjBkMTEiLz48cmVjdCB4PSIyIiB5PSIyIiB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHJ4PSIxMi41IiBmaWxsPSJub25lIiBzdHJva2U9IiMyMmQzZWUiIHN0cm9rZS1vcGFjaXR5PSIuNCIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTcgMzRoOGw1LTEyIDcgMjYgNy0zNCA3IDIyIDQtMmgxMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMjJkM2VlIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<style>
+:root{--fondo:#0b0d11;--sup0:#101318;--sup1:#151920;--sup2:#1c212a;--sup3:#262c37;--borde:#252b35;--borde2:#363e4b;--texto:#e9ebef;--texto2:#a8adb8;--texto3:#8b93a1;--acento:#22d3ee;--acento-txt:#67e8f9;--acento-fondo:#10343d;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--acento-txt)}
+.barra{position:sticky;top:0;z-index:20;display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--sup0);border-bottom:1px solid var(--borde);padding:10px 18px;font-size:14px}
+.barra a.volver{color:var(--acento-txt);text-decoration:none;font-weight:700}
+.barra a.volver:hover{text-decoration:underline}
+.barra span{color:var(--texto2)}
+main{max-width:1000px;margin:0 auto;padding:28px 18px 60px}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.12em;font-weight:700;color:var(--acento-txt)}
+h1{margin:6px 0 10px;font-size:clamp(26px,4.5vw,38px);line-height:1.15;letter-spacing:-.01em}
+.lead{margin:0 0 6px;font-size:18px;color:var(--texto2);max-width:760px}
+h2{margin:44px 0 6px;font-size:22px;letter-spacing:-.005em}
+h2 small{display:block;margin-top:2px;font-size:14px;font-weight:400;color:var(--texto3);letter-spacing:0}
+p{margin:8px 0}
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+.tarjeta{background:var(--sup1);border:1px solid var(--borde);border-radius:12px;padding:14px 16px}
+.tarjeta b{display:block;font-size:15px;margin-bottom:4px}
+.tarjeta span{color:var(--texto2);font-size:14.5px}
+.tarjeta.ok{border-color:rgba(34,211,238,.5);background:linear-gradient(135deg,rgba(34,211,238,.12),rgba(34,211,238,.03))}
+.esquema{margin-top:16px;background:var(--sup0);border:1px solid var(--borde);border-radius:14px;padding:10px;overflow:auto}
+.esquema svg{display:block;width:100%;min-width:640px;height:auto}
+.esquema .t{fill:var(--texto);font:600 14px system-ui,sans-serif}
+.esquema .s{fill:var(--texto2);font:12.5px system-ui,sans-serif}
+.esquema .m{fill:var(--acento-txt);font:600 12.5px ui-monospace,Consolas,monospace}
+.esquema .caja{fill:var(--sup1);stroke:var(--borde2);stroke-width:1.5}
+.esquema .grande{fill:rgba(34,211,238,.04);stroke:var(--borde2);stroke-width:1.5;stroke-dasharray:6 5}
+.esquema .acentoc{fill:var(--acento-fondo);stroke:var(--acento);stroke-width:1.5}
+.esquema .lin{stroke:var(--acento);stroke-width:2.5;fill:none}
+.esquema .lin2{stroke:var(--texto3);stroke-width:2;fill:none}
+.leyenda{margin:10px 2px 0;color:var(--texto3);font-size:13.5px}
+.tabla-ancha{overflow-x:auto;margin-top:14px;border:1px solid var(--borde);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:10px 14px;text-align:left;vertical-align:top}
+th{background:var(--sup2);color:var(--texto2);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
+tbody tr{border-top:1px solid var(--borde)}
+td:first-child{white-space:nowrap;font-weight:600}
+code{background:var(--sup2);border:1px solid var(--borde);border-radius:5px;padding:1px 6px;font:13px ui-monospace,Consolas,monospace;color:var(--acento-txt)}
+ul{padding-left:20px}
+li{margin:6px 0}
+.enlaces{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+.enlaces a{display:block;text-decoration:none;background:var(--sup1);border:1px solid var(--borde2);border-radius:12px;padding:14px 16px;color:var(--texto);transition:transform .2s,border-color .2s,box-shadow .2s}
+.enlaces a:hover{transform:translateY(-2px);border-color:var(--acento);box-shadow:0 8px 22px rgba(34,211,238,.2)}
+.enlaces b{display:block;color:var(--acento-txt)}
+.enlaces span{color:var(--texto2);font-size:14px}
+footer{margin-top:50px;padding-top:16px;border-top:1px solid var(--borde);color:var(--texto3);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="barra"><a class="volver" href="./">← Volver al dashboard</a><span>Arquitectura y seguridad del proyecto</span></div>
+<main>
+<p class="eyebrow">BIG DATA · PROYECTO DE AULA</p>
+<h1>Cómo está montado el Dashboard Sísmico</h1>
+<p class="lead">El dashboard que ves es un archivo estático. Para obtenerlo, un cuaderno Jupyter lee una base de datos PostgreSQL alojada en AWS, a la que solo se llega por un túnel SSH cifrado: ningún servicio queda expuesto a Internet.</p>
+
+<h2>Del dato al dashboard<small>Qué se ejecuta y dónde</small></h2>
+<div class="esquema">
+<svg viewBox="0 0 960 470" role="img" aria-label="Esquema: mi equipo se conecta por un túnel SSH cifrado a una instancia de AWS con Docker, PostgreSQL y Jupyter; el cuaderno genera un HTML estático que se publica en Netlify">
+  <defs><marker id="fl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#22d3ee"/></marker><marker id="fl2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8b93a1"/></marker></defs>
+  <rect class="grande" x="20" y="30" width="270" height="250" rx="14"/>
+  <text class="t" x="38" y="58">Mi equipo</text>
+  <rect class="caja" x="40" y="80" width="230" height="52" rx="9"/><text class="t" x="56" y="103">Navegador</text><text class="s" x="56" y="121">JupyterLab del servidor</text>
+  <rect class="caja" x="40" y="146" width="230" height="52" rx="9"/><text class="t" x="56" y="169">Editor (VS Code)</text><text class="s" x="56" y="187">Remote-SSH sobre el servidor</text>
+  <text class="s" x="40" y="228">La clave privada solo está aquí,</text><text class="s" x="40" y="246">con permisos restringidos.</text>
+
+  <path class="lin" d="M290 160H470" marker-end="url(#fl)" marker-start="url(#fl)"/>
+  <rect class="acentoc" x="310" y="120" width="140" height="38" rx="19"/><text class="m" x="380" y="144" text-anchor="middle">túnel SSH cifrado</text>
+  <text class="s" x="380" y="186" text-anchor="middle">puerto 22 · solo desde mi IP</text>
+
+  <rect class="grande" x="470" y="30" width="470" height="250" rx="14"/>
+  <text class="t" x="488" y="58">AWS · EC2 t3.small · Ubuntu 24.04</text>
+  <rect class="caja" x="490" y="76" width="430" height="140" rx="11"/>
+  <text class="s" x="506" y="98">Docker Compose</text>
+  <rect class="acentoc" x="510" y="110" width="185" height="84" rx="9"/><text class="t" x="526" y="136">PostgreSQL 17</text><text class="m" x="526" y="158">127.0.0.1:5432</text><text class="s" x="526" y="178">datos 2025 (18.302)</text>
+  <rect class="acentoc" x="715" y="110" width="185" height="84" rx="9"/><text class="t" x="731" y="136">Jupyter</text><text class="m" x="731" y="158">127.0.0.1:8888</text><text class="s" x="731" y="178">el cuaderno de análisis</text>
+  <path class="lin2" d="M715 152H695" marker-end="url(#fl2)"/>
+  <text class="s" x="490" y="240">Solo el puerto 22 está abierto, y solo desde una IP.</text>
+  <text class="s" x="490" y="260">Jupyter lee con un usuario de solo lectura.</text>
+
+  <path class="lin2" d="M807 216V318" marker-end="url(#fl2)"/>
+  <text class="s" x="818" y="272">el cuaderno exporta</text>
+
+  <rect class="caja" x="560" y="322" width="250" height="56" rx="9"/><text class="t" x="576" y="346">dashboard.html</text><text class="s" x="576" y="365">un único archivo, con los datos dentro</text>
+  <path class="lin2" d="M560 350H430" marker-end="url(#fl2)"/>
+  <rect class="caja" x="190" y="322" width="240" height="56" rx="9"/><text class="t" x="206" y="346">Netlify</text><text class="s" x="206" y="365">página estática (sin servidor)</text>
+  <path class="lin2" d="M190 350H120" marker-end="url(#fl2)"/>
+  <rect class="acentoc" x="20" y="322" width="100" height="56" rx="9"/><text class="t" x="70" y="355" text-anchor="middle">Tú</text>
+  <text class="s" x="20" y="420">Para ver el resultado solo hace falta un navegador:</text>
+  <text class="s" x="20" y="440">ni Docker, ni AWS, ni el túnel tienen que estar encendidos.</text>
+</svg>
+</div>
+<p class="leyenda">Línea cian: tráfico cifrado por el único puerto abierto. Líneas grises: flujo de datos dentro del servidor y publicación.</p>
+
+<h2>Qué hace falta encendido<small>Según lo que quieras hacer</small></h2>
+<div class="tarjetas">
+  <div class="tarjeta ok"><b>Ver el dashboard</b><span>Nada. Es un archivo estático en Netlify; solo necesita internet para cargar las librerías de los gráficos.</span></div>
+  <div class="tarjeta"><b>Regenerarlo</b><span>El cuaderno y la base de datos: en Docker local o en AWS, con el túnel abierto.</span></div>
+  <div class="tarjeta"><b>Trabajar en remoto</b><span>La instancia de AWS iniciada y el túnel SSH abierto desde mi equipo.</span></div>
+</div>
+<p>El HTML es una fotografía de los datos en el momento de ejecutar el cuaderno: la fecha de generación aparece en el panel «Acerca de».</p>
+
+<h2>Principios de diseño</h2>
+<div class="tarjetas">
+  <div class="tarjeta"><b>Superficie mínima</b><span>El único puerto accesible desde Internet es el 22, y solo desde mi IP.</span></div>
+  <div class="tarjeta"><b>Servicios internos</b><span>PostgreSQL y Jupyter escuchan solo en <code>127.0.0.1</code> dentro del servidor y se alcanzan por el túnel.</span></div>
+  <div class="tarjeta"><b>Mínimo privilegio</b><span>El cuaderno usa un usuario de base de datos de solo lectura, y el servidor clona el código con una clave de solo lectura.</span></div>
+  <div class="tarjeta"><b>Reproducibilidad</b><span>Imágenes y dependencias fijadas, configuración en archivos versionados y secretos fuera del repositorio.</span></div>
+</div>
+
+<h2>Seguridad por capas</h2>
+<div class="tabla-ancha"><table>
+<thead><tr><th>Capa</th><th>Mecanismo</th></tr></thead>
+<tbody>
+<tr><td>Red</td><td>Grupo de seguridad con una sola regla de entrada: SSH (22), solo desde una IP.</td></tr>
+<tr><td>Identidad del cliente</td><td>Autenticación por clave privada SSH.</td></tr>
+<tr><td>Identidad del servidor</td><td>Huella ED25519 verificada contra el registro del sistema de la instancia en la primera conexión; si cambia, SSH rechaza la conexión.</td></tr>
+<tr><td>Confidencialidad</td><td>Todo el tráfico viaja por el canal SSH cifrado.</td></tr>
+<tr><td>Servicios internos</td><td>PostgreSQL y Jupyter solo en <code>127.0.0.1</code>; Jupyter, además, protegido por token.</td></tr>
+<tr><td>Privilegios</td><td>Usuario de base de datos de solo lectura; clave de despliegue de solo lectura para GitHub.</td></tr>
+<tr><td>Secretos</td><td>Credenciales y claves con permisos restringidos y fuera del repositorio.</td></tr>
+</tbody></table></div>
+
+<h2>Las seis fases</h2>
+<div class="tabla-ancha"><table>
+<thead><tr><th>Fase</th><th>Contenido</th></tr></thead>
+<tbody>
+<tr><td>1 · Local</td><td>Jupyter en Docker conectado a PostgreSQL, usado desde el editor.</td></tr>
+<tr><td>2 · Análisis</td><td>Cuaderno con extracción, limpieza, indicadores y dashboard interactivo exportable a HTML.</td></tr>
+<tr><td>3 · AWS</td><td>Instancia EC2 con acceso SSH seguro y la huella del servidor verificada.</td></tr>
+<tr><td>4 · Servicios y datos</td><td>Docker, PostgreSQL con los datos cargados y Jupyter, sin puertos abiertos a Internet.</td></tr>
+<tr><td>5 · Trabajo remoto</td><td>Túneles SSH hacia Jupyter y PostgreSQL y editor conectado por SSH.</td></tr>
+<tr><td>6 · Automatización</td><td>Scripts que verifican la huella y abren los túneles, rediseño del dashboard y publicación en Netlify.</td></tr>
+</tbody></table></div>
+
+<h2>Problemas que aparecieron<small>Y cómo se resolvieron</small></h2>
+<div class="tabla-ancha"><table>
+<thead><tr><th>Incidencia</th><th>Causa</th><th>Solución</th></tr></thead>
+<tbody>
+<tr><td>El compose local no funcionaba en AWS</td><td>Dependía de la red del Observatorio</td><td>Un compose autónomo con su propio PostgreSQL</td></tr>
+<tr><td>El script SQL no valía en AWS</td><td>Daba permisos sobre un esquema que no existe en el servidor</td><td>Una versión del script para AWS</td></tr>
+<tr><td><code>git clone</code> pedía credenciales</td><td>Repositorio privado</td><td>Clave de despliegue de solo lectura</td></tr>
+<tr><td>El editor remoto se interrumpía</td><td>Memoria insuficiente (2 GB, sin <em>swap</em>)</td><td>2 GB de <em>swap</em> persistente</td></tr>
+<tr><td>El kernel solo ofrecía el Python del sistema</td><td>Faltaban las extensiones en el host remoto</td><td>Instalarlas y usar un servidor Jupyter existente</td></tr>
+<tr><td>La IP cambia al reiniciar</td><td>No hay IP fija</td><td>Script que actualiza la IP; revisar la huella</td></tr>
+</tbody></table></div>
+
+<h2>Cómo se comprobó que funciona</h2>
+<ul>
+<li>Los recuentos de filas coinciden entre la base local y la de AWS (18.302 eventos del catálogo de 2025).</li>
+<li>Un <code>DELETE</code> con el usuario de solo lectura falla por falta de permisos.</li>
+<li>El listado de puertos del servidor muestra PostgreSQL y Jupyter solo en <code>127.0.0.1</code>.</li>
+<li>La huella ED25519 del servidor coincide con la del registro del sistema de la instancia.</li>
+<li>El cuaderno se ejecuta de principio a fin en AWS, desde el navegador por el túnel y desde el editor, con los mismos resultados que en local.</li>
+<li>Los scripts de acceso se verificaron comprobando que los dos puertos locales aceptan conexiones.</li>
+</ul>
+
+<h2>Enlaces</h2>
+<div class="enlaces">
+  <a href="./"><b>El dashboard ↗</b><span>El resultado, con filtros, mapa y gráficas.</span></a>
+  <a href="cuaderno.html"><b>El cuaderno Jupyter ↗</b><span>El código y los resultados del análisis, paso a paso.</span></a>
+  <a href="https://github.com/guilleodev/dashboard-sismico" target="_blank" rel="noopener noreferrer"><b>Repositorio de este proyecto ↗</b><span>Código, scripts y documentación completa.</span></a>
+  <a href="https://github.com/guilleodev/observatorio-sismico" target="_blank" rel="noopener noreferrer"><b>Proyecto Observatorio Sísmico ↗</b><span>El proyecto del que salen los datos.</span></a>
+  <a href="https://github.com/guilleodev" target="_blank" rel="noopener noreferrer"><b>guilleodev en GitHub ↗</b><span>Más proyectos de la autoría.</span></a>
+</div>
+
+<footer>Guillermo Redondo Camacho · guilleodev · Proyecto académico de Big Data (Máster en IA y Big Data)</footer>
+</main>
+</body>
+</html>
