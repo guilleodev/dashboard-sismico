@@ -1,6 +1,64 @@
 # Dashboard Sísmico
 
-Entorno Jupyter en Docker que lee la base PostgreSQL del Observatorio Sísmico (un proyecto aparte, [guilleodev/observatorio-sismico](https://github.com/guilleodev/observatorio-sismico), que recoge terremotos de USGS y EMSC; no se incluye aquí) y genera un dashboard interactivo (filtros, mapa plano o globo, indicadores y gráficas) en un único HTML. Está publicado como página estática en **https://dashboard-sismico.netlify.app/** y se ve también en el móvil.
+**Todos los terremotos de magnitud 4 o más de 2025, en una sola pantalla.** Un dashboard interactivo generado con Python y Jupyter a partir de una base de datos PostgreSQL, publicado como página web y construido sobre una infraestructura en AWS a la que solo se entra por SSH.
+
+### [▶ Abrir el dashboard](https://dashboard-sismico.netlify.app/) · [Cuaderno Jupyter](https://dashboard-sismico.netlify.app/cuaderno.html) · [Cómo está montado](https://dashboard-sismico.netlify.app/arquitectura.html)
+
+![Recorrido por el dashboard: filtro por país y por magnitud, vista de globo y reproducción del año](docs/img/demo.gif)
+
+## Qué es
+
+Cada año se registran miles de terremotos, y en una tabla es difícil ver dónde ocurren, cuándo se concentran o a qué profundidad. Este proyecto convierte el catálogo de 2025 en una página que responde a esas preguntas de un vistazo y que permite filtrar sin saber programar.
+
+Parte del [Observatorio Sísmico](https://github.com/guilleodev/observatorio-sismico), un proyecto aparte que recoge terremotos de USGS y EMSC y los guarda en PostgreSQL (no se incluye aquí). **Dashboard Sísmico** es la parte de análisis: lee esa base, limpia y resume los datos en un cuaderno de Jupyter y genera un único archivo HTML. Para verlo no hay que instalar nada ni tener ningún servidor encendido; solo hace falta conexión a internet.
+
+Es un proyecto de la asignatura de Big Data del Máster en IA y Big Data, y cubre el recorrido completo: de la base de datos al resultado publicado, pasando por contenedores, la nube y el acceso remoto seguro.
+
+### El año 2025 en cifras
+
+| Terremotos (M ≥ 4) | Magnitud máxima | De magnitud ≥ 5 | De magnitud ≥ 7 | Profundidad mediana | Superficiales (< 70 km) |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| **18.302** | **8,8** (Kamchatka, 29/07) | **2.129** | **16** | **20,9 km** | **74,8 %** |
+
+Julio fue el mes con más actividad (14,7 % del año), por las réplicas del gran terremoto de Kamchatka.
+
+## Qué se puede hacer en el dashboard
+
+- **Filtrar** por magnitud, profundidad, mes y país. Los filtros se cruzan entre sí y todo se actualiza a la vez.
+- **Explorar el mapa** en plano o en globo, como puntos o como densidad. El color indica la profundidad (naranja, verde azulado y violeta) y el tamaño, la magnitud.
+- **Reproducir el año** y ver aparecer los terremotos día a día.
+- **Leer las respuestas** sin buscarlas: seis indicadores, un resumen en lenguaje natural y gráficas cuyo título cuenta la conclusión.
+- **Usarlo en el móvil**, con los filtros en un cajón y el mapa preparado para gestos táctiles.
+
+| Al filtrar por país, el mapa se encuadra solo | Vista de globo |
+|:---:|:---:|
+| ![Dashboard filtrado por Japón, con el mapa encuadrado en el país](docs/img/filtro-pais.png) | ![Dashboard con el mapa en forma de globo](docs/img/globo.png) |
+
+<p align="center"><img src="docs/img/movil.png" width="280" alt="Dashboard en un móvil, con el mapa y los filtros en un cajón"></p>
+
+## Cómo funciona
+
+```mermaid
+flowchart LR
+    A[USGS y EMSC] --> B[(PostgreSQL<br/>Observatorio Sísmico)]
+    B --> C[Cuaderno Jupyter<br/>SQL · limpieza · KPIs]
+    C --> D[Un único HTML<br/>con los datos dentro]
+    D --> E[Netlify]
+```
+
+El cuaderno se ejecuta igual en el equipo local y en una instancia EC2 de AWS, con el mismo resultado. Los filtros, el mapa y las gráficas se calculan en el navegador.
+
+| Capa | Tecnologías |
+|---|---|
+| Datos | PostgreSQL 17, SQL |
+| Análisis | Python, pandas, psycopg, Jupyter |
+| Visualización | HTML, CSS y JavaScript, Plotly.js, d3-geo, canvas |
+| Infraestructura | Docker Compose, AWS EC2 (Ubuntu), SSH, scripts Bash |
+| Publicación | Netlify (sitio estático) |
+
+**Índice:** [Arquitectura](#arquitectura) · [Fases del proyecto](#fases-del-proyecto) · [Puesta en marcha](#puesta-en-marcha) · [Servidor de AWS](#servidor-de-aws-retomar-y-apagar) · [Estructura](#estructura) · [Origen de los datos](#origen-de-los-datos)
+
+## Arquitectura
 
 En local:
 
@@ -36,14 +94,14 @@ Objetivo: analizar los terremotos del Observatorio con Python y un dashboard int
 Jupyter en un contenedor Docker, en la misma red que PostgreSQL, y el editor usándolo como kernel. Se verifica con `notebooks/01_pruebas_conexion.ipynb`.
 
 ### Fase 2 · Análisis y dashboard
-`notebooks/dashboard_sismico.ipynb`: SQL con `psycopg` → DataFrame → EDA y limpieza → KPIs → plantilla HTML (Plotly.js) → HTML. Se trabaja con el histórico de 2025. El cuaderno prepara los datos y la plantilla `notebooks/dashboard_plantilla.html` aporta el diseño y el código de las gráficas. El dashboard sigue los principios de diseño de Stephen Few: cabe en una sola pantalla (sin scroll en 1280×720 o más), tema oscuro con la paleta de la web del Observatorio, un solo color de énfasis y solo se mueve lo que informa.
+`notebooks/dashboard_sismico.ipynb`: SQL con `psycopg` → DataFrame → EDA y limpieza → KPIs → plantilla HTML (Plotly.js) → HTML. Se trabaja con el histórico de 2025. El cuaderno prepara los datos y la plantilla `notebooks/dashboard_plantilla.html` aporta el diseño y el código de las gráficas. El dashboard sigue los principios de diseño de Stephen Few: cabe en una sola pantalla (sin scroll en 1280×720 o más), tema oscuro con la paleta de la web del Observatorio, un solo color de énfasis y casi solo se mueve lo que informa (la excepción es el globo, que gira despacio cuando no se está usando; con «reducir movimiento» no hay animaciones).
 
 - **Panel lateral de filtros** con barras que muestran el peso de cada opción: magnitud mínima, franjas de profundidad, mes y país (con buscador). Se aplican a todo a la vez y se cruzan entre sí. «Restablecer filtros» está arriba e indica cuántos hay activos.
 - **Seis indicadores** con su contexto, una minigráfica mensual y, con filtros activos, su variación frente al total: eventos, magnitud máxima, M ≥ 5, eventos por día, profundidad mediana y grandes terremotos (M ≥ 7). Debajo, un **resumen automático** con los datos filtrados.
 - **Mapa propio dibujado en canvas** (plano Natural Earth o globo): el color es la profundidad (naranja, verde azulado y violeta, paleta validada para daltonismo) y el tamaño, la magnitud. Capa opcional de densidad (celdas hexagonales). **Al filtrar por país, mes, magnitud o profundidad se encuadra solo en la zona donde caen los eventos**; al pulsar un terremoto o una zona se acerca y se destaca, con una ficha del evento.
 - **Reproducción temporal:** un botón ▶ recorre el periodo y el mapa va mostrando los terremotos día a día, con una marca sobre la gráfica de actividad y velocidades ×1, ×2 y ×4.
 - **Gráficas**, cada una con un título que cuenta el mensaje y una línea que explica qué se ve: mayores terremotos, actividad por día o semana (arrastrar o tocar filtra un periodo), magnitud frente a profundidad y zonas más activas (cuadrículas de 8° con su entorno, incluidas las del mar; pulsar una acerca el mapa).
-- **Panel «Acerca de»**, desde el logo y el nombre de la autoría: qué es, de dónde vienen los datos, sus límites y los enlaces al Observatorio y al GitHub.
+- **Panel «Acerca de»**, desde el logo y el nombre de la autoría: qué es, de dónde vienen los datos, sus límites, el cuaderno, la página de arquitectura y los enlaces a este repositorio, al Observatorio y al GitHub.
 - **Móvil y táctil:** la página se apila, los filtros pasan a un cajón, el mapa admite pellizco con dos dedos (y un botón ✋ para moverlo con un dedo sin atrapar el scroll) y las gráficas no bloquean el desplazamiento.
 
 Los filtros se resuelven en el navegador: el HTML es un único archivo que se abre sin Jupyter ni base de datos.
@@ -57,7 +115,7 @@ Se hizo desde la consola web de AWS (Learner Lab de AWS Academy, región us-east
 - La IP pública cambia cada vez que se detiene y se arranca la instancia.
 
 ### Fase 4 · AWS: servicios y datos
-- Instalar Docker, clonar el repositorio (privado, con una *deploy key* de solo lectura) y levantar `compose.aws.yaml` con PostgreSQL (5432) y Jupyter (8888), escuchando solo en local. Es un compose autónomo: no depende de la red del Observatorio.
+- Instalar Docker, clonar el repositorio (entonces privado, con una *deploy key* de solo lectura) y levantar `compose.aws.yaml` con PostgreSQL (5432) y Jupyter (8888), escuchando solo en local. Es un compose autónomo: no depende de la red del Observatorio.
 - Cargar los datos: volcado selectivo de los esquemas `historico` y `geo` (el backup completo es muy pesado y no hace falta), comprobando que los recuentos coinciden con la base local. Alternativa: dejar la ingesta en directo encendida unos días.
 - Crear el usuario de PostgreSQL con permisos reales de solo lectura (`sql/02_usuario_solo_lectura_aws.sql`, la versión de AWS del script anterior, sin el esquema `live`) para que el dashboard no use el superusuario. En el servidor, Jupyter se conecta con él: sus credenciales están en el `.env` del servidor (`DASHBOARD_RO_USER`, `DASHBOARD_RO_PASSWORD`).
 - Resultado verificado: los recuentos de filas coinciden con la base local, un `DELETE` con el usuario de solo lectura falla y los puertos 5432 y 8888 solo escuchan en `127.0.0.1`.
@@ -84,7 +142,7 @@ Se hizo desde la consola web de AWS (Learner Lab de AWS Academy, región us-east
   ```
 - Pendiente: generar la clave en local e instalar la pública desde el propio script.
 - **VPN: no implementada.** La superficie expuesta ya es mínima (solo el puerto 22, solo desde una IP), y una VPN propia (por ejemplo WireGuard en la propia instancia) seguiría necesitando un puerto abierto a Internet, el de la VPN, a cambio de más configuración y del riesgo de perder el acceso si falla. Queda como mejora futura: abrir solo el puerto UDP de WireGuard en el grupo de seguridad y entrar por SSH a la IP privada de la VPN.
-- **Publicación en Netlify** (hecha): el sitio **https://dashboard-sismico.netlify.app/** es una página estática con dos archivos: `index.html` (el dashboard, copia renombrada de `notebooks/dashboard_sismico_historico.html`) y `cuaderno.html` (el cuaderno ejecutado, con su código y sus resultados). Desde el panel «Acerca de» del dashboard (se abre pulsando el logo y el nombre de la autoría) hay una tarjeta-botón «Ver el cuaderno Jupyter» que lleva a esa segunda página, que a su vez tiene una barra con «← Volver al dashboard». En la web usa el enlace relativo y, si se abre el HTML suelto en local, apunta a la versión publicada. No hace falta tener encendido Docker ni AWS para verlo. Para actualizarlo: volver a ejecutar el cuaderno y exportarlo con `jupyter nbconvert --to html --execute dashboard_sismico.ipynb` dentro del contenedor (el `.ipynb` del repositorio se guarda sin salidas a propósito), copiar ambos HTML a una carpeta como `index.html` y `cuaderno.html` y arrastrarla a la sección *Deploys* de ese sitio.
+- **Publicación en Netlify** (hecha): el sitio **https://dashboard-sismico.netlify.app/** es una página estática con tres archivos: `index.html` (el dashboard, copia renombrada de `notebooks/dashboard_sismico_historico.html`), `cuaderno.html` (el cuaderno ejecutado, con su código y sus resultados) y `arquitectura.html` (cómo está montado el proyecto: esquema, seguridad por capas, incidencias y comprobaciones; su fuente es `docs/arquitectura.html`). Desde la cabecera del dashboard hay dos botones, «Cuaderno Jupyter» y «Cómo está montado» (solo con el icono en pantallas estrechas), y las mismas dos tarjetas-botón en el panel «Acerca de» (se abre pulsando el logo y el nombre de la autoría), junto a los enlaces a este repositorio, al del Observatorio y al GitHub de la autoría; las páginas secundarias llevan una barra con «← Volver al dashboard». En la web los enlaces son relativos y, si se abre el HTML suelto en local, apuntan a la versión publicada. El título de la pestaña es «Dashboard Sísmico 2025» y el favicon (una onda sísmica cian) va incrustado en el propio HTML. No hace falta tener encendido Docker ni AWS para verlo. Para actualizarlo: volver a ejecutar el cuaderno y exportarlo con `jupyter nbconvert --to html --execute dashboard_sismico.ipynb` dentro del contenedor (el `.ipynb` del repositorio se guarda sin salidas a propósito), copiar los HTML a una carpeta como `index.html`, `cuaderno.html` y `arquitectura.html` y arrastrarla a la sección *Deploys* de ese sitio.
 
 > **Nota:** el reparto en seis fases y la separación en dos proyectos (Observatorio y Dashboard) son decisiones propias, no requisitos del profesor.
 
@@ -134,6 +192,8 @@ docker compose up -d --build jupyter
 | `notebooks/dashboard_sismico.ipynb` | EDA, limpieza, KPIs, generación del dashboard y exportación |
 | `notebooks/dashboard_plantilla.html` | Plantilla del dashboard (diseño, estilos y gráficas); el cuaderno le inserta los datos |
 | `notebooks/dashboard_sismico_historico.html` | Dashboard exportado con el histórico de 2025: un único archivo con los datos y el logo dentro (necesita internet para cargar Plotly.js, d3-geo, topojson y el mapa base desde CDN). Es el que se publica en Netlify. La versión `_live` se genera al ejecutar con `ORIGEN = "live"` y no se versiona |
+| `docs/img/` | GIF y capturas del dashboard que usa este README |
+| `docs/arquitectura.html` | Página «Cómo está montado» (esquema SVG, seguridad por capas, fases, incidencias y comprobaciones); se publica junto al dashboard en Netlify |
 | `scripts/conectar.sh` | Script Bash que comprueba la huella del servidor y abre los túneles a Jupyter (18888) y PostgreSQL (15432) |
 | `scripts/actualizar-ip.sh` | Script Bash que escribe la IP pública nueva de la instancia en `~/.ssh/config` |
 | `ssh/config.example` | Plantilla de `~/.ssh/config` con el atajo a la EC2 y los túneles a Jupyter y PostgreSQL (sin IP ni clave reales) |
