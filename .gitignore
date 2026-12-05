@@ -15,3 +15,6 @@ notebooks/dashboard_sismico_live.html
 
 # Memoria personal (apuntes propios, no forman parte del repositorio)
 docs/memoria_personal_NO_SUBIR.md
+
+# Carpeta que se arrastra a Netlify (se genera a partir de notebooks/ y docs/)
+publicar_netlify/

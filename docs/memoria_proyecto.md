@@ -40,7 +40,7 @@ Principios de diseño:
 **Objetivo.** Ejecutar Jupyter en un contenedor Docker conectado a la base PostgreSQL del Observatorio y usarlo desde el editor.
 
 **Implementación**
-- `Dockerfile`: imagen oficial `quay.io/jupyter/datascience-notebook` fijada por *digest*, con las dependencias de `requirements.txt` (`psycopg[binary]` y `plotly`, en versión exacta).
+- `Dockerfile`: imagen oficial `quay.io/jupyter/datascience-notebook` fijada por *digest*, con las dependencias de `requirements.txt` (`psycopg2-binary`, `psycopg[binary]` y `plotly`, en versión exacta).
 - `compose.yaml`: servicio `jupyter` publicado solo en `127.0.0.1:8888` y unido a la red Docker externa del Observatorio, de modo que alcanza la base por el nombre de host `postgres`.
 - Credenciales y token de Jupyter en un `.env` no versionado; `.env.example` documenta las variables. El token es fijo para que la configuración del editor sobreviva a la recreación del contenedor.
 - `notebooks/01_pruebas_conexion.ipynb`: comprobación de la conexión, esquemas y recuentos.
@@ -51,31 +51,38 @@ Principios de diseño:
 
 **Objetivo.** Un cuaderno que extraiga, valide y analice los datos y produzca un dashboard interactivo exportable.
 
-**Flujo:** PostgreSQL → SQL (`psycopg`) → DataFrame → EDA y limpieza → KPIs → plantilla HTML (Plotly.js) → HTML.
+**Objetivo y audiencia del cuadro de mando.** Responder de un vistazo dónde, cuándo, con qué fuerza y a qué profundidad hubo terremotos en 2025, para divulgación (público general, estudiantes y docentes).
+
+**Flujo:** PostgreSQL → SQL (`psycopg2`) → DataFrame → calidad y limpieza → agregados y KPIs → plantilla HTML (Plotly.js) → HTML.
 
 **Implementación** (`notebooks/dashboard_sismico.ipynb`)
 - Extracción con `ORIGEN` configurable: `historico` (catálogo USGS de 2025, magnitud ≥ 4, 18.302 eventos) o `live` (flujo USGS + EMSC en tiempo real, excluyendo eventos retirados). Los orígenes no se mezclan porque pueden contener el mismo terremoto con identificadores distintos.
-- Conexión con sesión de solo lectura y unión con `geo.pais` para mostrar el nombre del país.
-- Análisis exploratorio, validaciones (identificadores únicos, coordenadas válidas, nulos) y KPIs.
+- Conexión con `psycopg2`, sesión de solo lectura y credenciales en variables de entorno. La consulta pide solo las columnas usadas, extrae longitud y latitud del JSON original (`raw → geometry → coordinates`) y cruza con `geo.pais` mediante `LEFT JOIN`. En esta base, `geo.pais` hace el papel de `reference.country`.
+- Calidad antes de limpiar: tipos, nulos, duplicados y rangos. Los eventos sin país se conservan sin inventarles uno: eliminarlos falsearía los resultados.
+- Variables derivadas (`mes`, `rango_magnitud`, `rango_profundidad`), validaciones y una tabla agregada por visualización.
+- Cinco KPIs en el cuaderno, con la misma referencia que en el dashboard (media mensual o umbral).
 - Dashboard interactivo generado a partir de una plantilla HTML (`notebooks/dashboard_plantilla.html`) a la que el cuaderno inserta los datos ya limpios. Tema oscuro con la paleta de la web del Observatorio. Un criterio de diseño guía todo (principios de Stephen Few): cabe en una sola pantalla, sin decoración que no informe, un solo color de énfasis y gris para el contexto. Casi solo se mueve lo que informa (parpadeo al cambiar un valor, anillos sobre los terremotos de M ≥ 7); la excepción es el globo, que gira despacio cuando no se está usando. Todo se desactiva con la preferencia «reducir movimiento».
 - Panel lateral de filtros con barras que muestran el peso de cada opción: magnitud mínima, franjas de profundidad, mes y país (con buscador). Se aplican a todo a la vez y se cruzan entre sí. El botón «Restablecer filtros» está arriba y muestra cuántos hay activos.
-- Seis indicadores con contexto, una minigráfica mensual y, con filtros activos, su variación frente al total: eventos, magnitud máxima, eventos de M ≥ 5, eventos por día (con mediana y máximo), profundidad mediana y grandes terremotos (M ≥ 7). Debajo, un resumen automático en una o dos frases con los datos filtrados.
+- Cinco indicadores, cada uno comparado con la media mensual o con un umbral, con una minigráfica mensual y, con filtros activos, su variación: eventos, magnitud máxima, eventos de M ≥ 5, profundidad mediana y grandes terremotos (M ≥ 7). Debajo, un resumen automático en una o dos frases con los datos filtrados.
 - Mapa propio dibujado en canvas (plano Natural Earth o globo) con el **color = profundidad** (naranja, verde azulado y violeta, paleta validada para daltonismo) y el **tamaño = magnitud**, capa opcional de densidad (celdas hexagonales), zoom, arrastre, ficha del terremoto y reproducción temporal del periodo. **Al filtrar por país, mes, magnitud o profundidad, el mapa se encuadra solo en la zona donde caen los eventos**, tanto en el plano como en el globo. Al pulsar un terremoto o una zona se acerca y se destaca.
-- Gráficas, cada una con un título que cuenta el mensaje y una línea que explica qué se ve: mayores terremotos; actividad por día o semana (con los M ≥ 7 marcados y la mediana; arrastrar o tocar filtra un periodo); magnitud frente a profundidad; y zonas más activas (cuadrículas de 8° con su entorno, incluidas las del mar, que el filtro de país no cubre).
+- Gráficas, cada una con un título que cuenta el mensaje y una línea que explica qué se ve: mayores terremotos; evolución por día o semana en líneas (con los M ≥ 7 marcados y la mediana; arrastrar o tocar filtra un periodo); histograma de magnitudes, con una pestaña de magnitud frente a profundidad; y zonas más activas (cuadrículas de 8° con su entorno, incluidas las del mar, que el filtro de país no cubre).
 - Un panel «Acerca de» (se abre pulsando el logo y el nombre de la autoría) con qué es el dashboard, de dónde vienen los datos, sus límites, el cuaderno, la página de arquitectura y los enlaces a este repositorio, al del Observatorio y al GitHub de la autoría. El logo va incrustado: el HTML sigue siendo un único archivo.
 - **Móvil y táctil:** la página se apila, los filtros pasan a un cajón, el mapa admite pellizco con dos dedos y un modo «mover con un dedo» para no atrapar el scroll, y las gráficas no bloquean el desplazamiento.
-- Conclusiones generadas con los valores reales.
+- Cinco conclusiones para divulgación, con las cifras calculadas a partir de los datos.
+- Decisiones de diseño: lectura en Z (indicadores arriba, mapa en el centro, detalle abajo); línea para el tiempo, histograma para la distribución, barras ordenadas para las zonas y mapa para las ubicaciones. El filtro geográfico es por país: no se agrupa el mar en una sola categoría, porque reuniría cosas muy distintas; se explora en el mapa y en las zonas. El globo es una vista opcional.
 - Exportación a `notebooks/dashboard_sismico_historico.html`, un único archivo (≈ 1,4 MB) que lleva los datos y el logo dentro y carga Plotly.js, d3-geo, topojson y el mapa base desde CDN.
 
 **Resultados del histórico 2025:** 18.302 eventos; magnitud máxima 8,8 (península de Kamchatka, 29/07/2025) y media 4,51; 2.129 eventos de magnitud ≥ 5; profundidad media 72,4 km y mediana 20,9 km; 87 países identificados; mes de mayor actividad: julio, por las réplicas del terremoto de Kamchatka.
 
 **Limitaciones de los datos**
 - El histórico es un catálogo de magnitud ≥ 4, no completo.
-- Solo el 21,6 % de los eventos tiene país asignado (el resto está en el mar): el filtro de país solo cubre ese subconjunto. Por eso las «zonas más activas» se calculan con todos los eventos.
+- Solo el 21,6 % de los eventos tiene país asignado (el resto cae en el mar o fuera de los polígonos usados): el filtro de país solo cubre ese subconjunto. Por eso las «zonas más activas» se calculan con todos los eventos.
 - Conviven tipos de magnitud (`mb`, `mww`, `ml`…) no estrictamente comparables.
 - Las fechas están en UTC y el HTML exportado es una instantánea que no se actualiza solo.
 
 **Verificación del dashboard**
+- Tras los últimos ajustes: cuaderno ejecutado de principio a fin sin errores en local; 1440×900 y 1280×720 sin scroll; móvil 375×812 sin desbordes; sin errores en la consola. Las coordenadas extraídas del JSON coinciden con las columnas en los 18.302 eventos.
+- Las pruebas siguientes son de la versión anterior del diseño:
 - Se probó en el navegador a 1440×900 y 1280×760 (sin scroll), en móvil 375×812, apaisado 812×375 y tableta 768×1024 (sin desbordes horizontales y sin errores en la consola).
 - **Rendimiento del mapa:** al arrastrar con los 18.302 puntos, la mediana por fotograma bajó de unos 52 ms a unos 15 ms en el plano y de 22 ms a unos 10 ms en el globo. Mientras se arrastra el plano se dibujan menos puntos pequeños; siguen siendo círculos y al soltar vuelve la imagen completa.
 - **Daltonismo:** las tres franjas de profundidad se pasaron por un validador de paletas categóricas (separación para visión normal y para daltónicos, contraste con el fondo). La paleta anterior (cian, azul y violeta) no lo superaba.
@@ -120,7 +127,7 @@ El trabajo se realizó desde la consola web de AWS (entorno AWS Academy Learner 
 - **Editor remoto.** VS Code con la extensión *Remote - SSH* y un alias en `~/.ssh/config` (plantilla en `ssh/config.example`). El kernel del cuaderno es el Jupyter del contenedor (`http://127.0.0.1:8888` visto desde el servidor), no el Python del sistema.
 - **Memoria.** Con 2 GB de RAM, PostgreSQL, Jupyter y el servidor de VS Code no cabían a la vez y la extensión remota se interrumpía. Se añadieron 2 GB de *swap* persistente (`/swapfile` en `/etc/fstab`).
 
-**Verificación.** `dashboard_sismico.ipynb` se ejecuta de principio a fin en AWS, tanto desde el navegador (por el túnel) como desde VS Code, y obtiene los mismos 18.302 eventos que en local.
+**Verificación.** `dashboard_sismico.ipynb` se ejecuta de principio a fin en AWS, tanto desde el navegador (por el túnel) como desde VS Code, y obtiene los mismos 18.302 eventos que en local. Esta comprobación es anterior al paso a `psycopg2`: para repetirla hay que actualizar el código y reconstruir la imagen en el servidor.
 
 ## 8. Seguridad
 

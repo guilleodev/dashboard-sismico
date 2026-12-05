@@ -10,6 +10,8 @@
 
 Cada año se registran miles de terremotos, y en una tabla es difícil ver dónde ocurren, cuándo se concentran o a qué profundidad. Este proyecto convierte el catálogo de 2025 en una página que responde a esas preguntas de un vistazo y que permite filtrar sin saber programar.
 
+**Objetivo:** responder de un vistazo dónde, cuándo, con qué fuerza y a qué profundidad hubo terremotos en 2025. **Para quién:** divulgación (público general, estudiantes y docentes).
+
 Parte del [Observatorio Sísmico](https://github.com/guilleodev/observatorio-sismico), un proyecto aparte que recoge terremotos de USGS y EMSC y los guarda en PostgreSQL (no se incluye aquí). **Dashboard Sísmico** es la parte de análisis: lee esa base, limpia y resume los datos en un cuaderno de Jupyter y genera un único archivo HTML. Para verlo no hay que instalar nada ni tener ningún servidor encendido; solo hace falta conexión a internet.
 
 Es un proyecto de la asignatura de Big Data del Máster en IA y Big Data, y cubre el recorrido completo: de la base de datos al resultado publicado, pasando por contenedores, la nube y el acceso remoto seguro.
@@ -27,7 +29,7 @@ Julio fue el mes con más actividad (14,7 % del año), por las réplicas del gra
 - **Filtrar** por magnitud, profundidad, mes y país. Los filtros se cruzan entre sí y todo se actualiza a la vez.
 - **Explorar el mapa** en plano o en globo, como puntos o como densidad. El color indica la profundidad (naranja, verde azulado y violeta) y el tamaño, la magnitud.
 - **Reproducir el año** y ver aparecer los terremotos día a día.
-- **Leer las respuestas** sin buscarlas: seis indicadores, un resumen en lenguaje natural y gráficas cuyo título cuenta la conclusión.
+- **Leer las respuestas** sin buscarlas: cinco indicadores, un resumen en lenguaje natural y gráficas cuyo título cuenta la conclusión: línea para la evolución, histograma de magnitudes (con una pestaña de profundidad), barras ordenadas para las zonas y mapa para las ubicaciones.
 - **Usarlo en el móvil**, con los filtros en un cajón y el mapa preparado para gestos táctiles.
 
 | Al filtrar por país, el mapa se encuadra solo | Vista de globo |
@@ -51,7 +53,7 @@ El cuaderno se ejecuta igual en el equipo local y en una instancia EC2 de AWS, c
 | Capa | Tecnologías |
 |---|---|
 | Datos | PostgreSQL 17, SQL |
-| Análisis | Python, pandas, psycopg, Jupyter |
+| Análisis | Python, pandas, psycopg2, Jupyter |
 | Visualización | HTML, CSS y JavaScript, Plotly.js, d3-geo, canvas |
 | Infraestructura | Docker Compose, AWS EC2 (Ubuntu), SSH, scripts Bash |
 | Publicación | Netlify (sitio estático) |
@@ -94,13 +96,13 @@ Objetivo: analizar los terremotos del Observatorio con Python y un dashboard int
 Jupyter en un contenedor Docker, en la misma red que PostgreSQL, y el editor usándolo como kernel. Se verifica con `notebooks/01_pruebas_conexion.ipynb`.
 
 ### Fase 2 · Análisis y dashboard
-`notebooks/dashboard_sismico.ipynb`: SQL con `psycopg` → DataFrame → EDA y limpieza → KPIs → plantilla HTML (Plotly.js) → HTML. Se trabaja con el histórico de 2025. El cuaderno prepara los datos y la plantilla `notebooks/dashboard_plantilla.html` aporta el diseño y el código de las gráficas. El dashboard sigue los principios de diseño de Stephen Few: cabe en una sola pantalla (sin scroll en 1280×720 o más), tema oscuro con la paleta de la web del Observatorio, un solo color de énfasis y casi solo se mueve lo que informa (la excepción es el globo, que gira despacio cuando no se está usando; con «reducir movimiento» no hay animaciones).
+`notebooks/dashboard_sismico.ipynb`: SQL con `psycopg2` → DataFrame → calidad y limpieza → agregados y KPIs → plantilla HTML (Plotly.js) → HTML. Se trabaja con el histórico de 2025. El cuaderno define el objetivo y la audiencia, extrae solo las columnas necesarias (con las coordenadas sacadas del JSON original y un `LEFT JOIN` con `geo.pais`, que aquí hace el papel de `reference.country`), revisa la calidad antes de limpiar, conserva los eventos sin país, crea `mes`, `rango_magnitud` y `rango_profundidad`, prepara una tabla agregada por visualización y termina con cinco conclusiones. La plantilla `notebooks/dashboard_plantilla.html` aporta el diseño y el código de las gráficas. El dashboard sigue los principios de diseño de Stephen Few: cabe en una sola pantalla (sin scroll en 1280×720 o más), tema oscuro con la paleta de la web del Observatorio, un solo color de énfasis y casi solo se mueve lo que informa (la excepción es el globo, que gira despacio cuando no se está usando; con «reducir movimiento» no hay animaciones).
 
 - **Panel lateral de filtros** con barras que muestran el peso de cada opción: magnitud mínima, franjas de profundidad, mes y país (con buscador). Se aplican a todo a la vez y se cruzan entre sí. «Restablecer filtros» está arriba e indica cuántos hay activos.
-- **Seis indicadores** con su contexto, una minigráfica mensual y, con filtros activos, su variación frente al total: eventos, magnitud máxima, M ≥ 5, eventos por día, profundidad mediana y grandes terremotos (M ≥ 7). Debajo, un **resumen automático** con los datos filtrados.
+- **Cinco indicadores**, cada uno comparado con la media mensual o con un umbral, con una minigráfica mensual y, con filtros activos, su variación: eventos, magnitud máxima, M ≥ 5, profundidad mediana y grandes terremotos (M ≥ 7). Debajo, un **resumen automático** con los datos filtrados.
 - **Mapa propio dibujado en canvas** (plano Natural Earth o globo): el color es la profundidad (naranja, verde azulado y violeta, paleta validada para daltonismo) y el tamaño, la magnitud. Capa opcional de densidad (celdas hexagonales). **Al filtrar por país, mes, magnitud o profundidad se encuadra solo en la zona donde caen los eventos**; al pulsar un terremoto o una zona se acerca y se destaca, con una ficha del evento.
 - **Reproducción temporal:** un botón ▶ recorre el periodo y el mapa va mostrando los terremotos día a día, con una marca sobre la gráfica de actividad y velocidades ×1, ×2 y ×4.
-- **Gráficas**, cada una con un título que cuenta el mensaje y una línea que explica qué se ve: mayores terremotos, actividad por día o semana (arrastrar o tocar filtra un periodo), magnitud frente a profundidad y zonas más activas (cuadrículas de 8° con su entorno, incluidas las del mar; pulsar una acerca el mapa).
+- **Gráficas**, cada una con un título que cuenta el mensaje y una línea que explica qué se ve: mayores terremotos, evolución por día o semana en líneas (arrastrar o tocar filtra un periodo), histograma de magnitudes (con una pestaña de magnitud frente a profundidad) y zonas más activas (cuadrículas de 8° con su entorno, incluidas las del mar; pulsar una acerca el mapa).
 - **Panel «Acerca de»**, desde el logo y el nombre de la autoría: qué es, de dónde vienen los datos, sus límites, el cuaderno, la página de arquitectura y los enlaces a este repositorio, al Observatorio y al GitHub.
 - **Móvil y táctil:** la página se apila, los filtros pasan a un cajón, el mapa admite pellizco con dos dedos (y un botón ✋ para moverlo con un dedo sin atrapar el scroll) y las gráficas no bloquean el desplazamiento.
 
@@ -180,12 +182,19 @@ docker compose up -d --build jupyter
    Si la IP es nueva, el script muestra la huella del servidor: compararla con la del registro del sistema de la instancia (*Acciones → Supervisar y solucionar problemas → Obtener registro del sistema*, línea ED25519) antes de confirmar.
 5. Jupyter queda en `http://127.0.0.1:18888/?token=<JUPYTER_TOKEN>` (el token está en el `.env` del servidor) y PostgreSQL en `127.0.0.1:15432`. Para el editor remoto: `ssh observatorio-aws`.
 
+**Si cambia `requirements.txt`** (como al añadir `psycopg2`), en el servidor hay que traer el código y reconstruir la imagen antes de ejecutar el cuaderno:
+
+```bash
+git pull
+docker compose -f compose.aws.yaml up -d --build
+```
+
 **Apagar:** cerrar los túneles con `Ctrl+C`, cerrar las sesiones del servidor y detener la instancia (*Estado de la instancia → Detener instancia*; nunca *Terminar*, que borra la instancia y su disco).
 
 ## Estructura
 | Ruta | Contenido |
 |---|---|
-| `Dockerfile`, `requirements.txt` | Imagen de Jupyter (fijada por digest) con `psycopg` y `plotly` en versión fija |
+| `Dockerfile`, `requirements.txt` | Imagen de Jupyter (fijada por digest) con `psycopg2`, `psycopg` (pruebas de conexión) y `plotly` en versión fija |
 | `compose.yaml` | Servicio `jupyter`, publicado solo en `127.0.0.1:8888`, unido a la red externa del Observatorio |
 | `compose.aws.yaml` | Despliegue autónomo para el servidor de AWS: PostgreSQL 17 con volumen propio y Jupyter, ambos solo en `127.0.0.1`. Uso: `docker compose -f compose.aws.yaml up -d --build` |
 | `notebooks/01_pruebas_conexion.ipynb` | Pruebas de conexión y exploración de esquemas |
