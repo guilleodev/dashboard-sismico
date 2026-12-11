@@ -146,6 +146,7 @@ button,input,select{font:inherit;color:inherit}
 .cr-cards .cr-cuad b{font-size:13.5px;line-height:1.25}
 .cr-cards .cr-cuad .t{font-size:12px;line-height:1.3}
 .cr-cards .fl{margin-left:0;font-size:16px}
+.cr-cards .cr-cuad:nth-child(3){grid-column:1/-1}
 @media (max-width:520px){.cr-cards{grid-template-columns:1fr}}
 .info p{margin:0}
 .cr-logos .cr-a{height:26px;width:auto}
@@ -340,6 +341,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     <nav class="enl-cab" aria-label="Documentación del proyecto">
       <a class="btn-cab" id="a-cuad" href="cuaderno.html" target="_blank" rel="noopener noreferrer" title="Ver el cuaderno Jupyter: el código y los resultados del análisis"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="3" width="15" height="18" rx="2.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tx">Cuaderno Jupyter</span></a>
       <a class="btn-cab" id="a-arq" href="arquitectura.html" target="_blank" rel="noopener noreferrer" title="Cómo está montado: arquitectura y seguridad del proyecto"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3.5" width="7" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="3.5" width="7" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8.5" y="14.5" width="7" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 9.5v2.5h11V9.5M12 12v2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tx">Cómo está montado</span></a>
+      <a class="btn-cab" id="a-mb" href="metabase.html" target="_blank" rel="noopener noreferrer" title="La versión con Metabase y un agente de IA (MCP)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 16.5v-4M12 16.5V8M16 16.5v-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tx">Metabase</span></a>
     </nav>
     <div class="cuenta"><span aria-live="polite"><strong id="n-vis"></strong><span class="de"> de <strong id="n-tot"></strong></span> eventos</span>
       <button class="btn filtros-m" id="abre-filtros" type="button" aria-expanded="false" aria-controls="rail">☰ Filtros<span class="nf-b" id="nf-b" hidden></span></button>
@@ -487,9 +489,10 @@ $('#sub').innerHTML = `<a href="https://github.com/guilleodev/observatorio-sismi
   const baseWeb = /^https?:$/.test(location.protocol) ? '' : 'https://dashboard-sismico.netlify.app/';   // en local, las tarjetas apuntan a la versión publicada
   const ICO_CUAD = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="4.5" y="3" width="15" height="18" rx="2.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   const ICO_ARQ = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="3.5" width="7" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="3.5" width="7" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8.5" y="14.5" width="7" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 9.5v2.5h11V9.5M12 12v2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-  $('#a-cuad').href = baseWeb + 'cuaderno.html'; $('#a-arq').href = baseWeb + 'arquitectura.html';
+  $('#a-cuad').href = baseWeb + 'cuaderno.html'; $('#a-arq').href = baseWeb + 'arquitectura.html'; $('#a-mb').href = baseWeb + 'metabase.html';
+  const ICO_MB = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 16.5v-4M12 16.5V8M16 16.5v-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   const tarjeta = (href, ico, tit, txt) => `<a class="cr-cuad" href="${baseWeb}${href}" target="_blank" rel="noopener noreferrer"><span class="ic">${ico}</span><span class="tx"><b>${tit}</b><span class="t">${txt}</span></span><span class="fl" aria-hidden="true">↗</span></a>`;
-  const verCuad = `<h3>Código y arquitectura</h3><div class="cr-cards">${tarjeta('cuaderno.html', ICO_CUAD, 'Ver el cuaderno Jupyter', 'El código y los resultados del análisis')}${tarjeta('arquitectura.html', ICO_ARQ, 'Cómo está montado', 'Arquitectura y seguridad del proyecto')}</div>`;
+  const verCuad = `<h3>Código, arquitectura y Metabase</h3><div class="cr-cards">${tarjeta('cuaderno.html', ICO_CUAD, 'Ver el cuaderno Jupyter', 'El código y los resultados del análisis')}${tarjeta('arquitectura.html', ICO_ARQ, 'Cómo está montado', 'Arquitectura y seguridad del proyecto')}${tarjeta('metabase.html', ICO_MB, 'Versión con Metabase', 'El mismo análisis y un agente de IA con MCP')}</div>`;
   const hist = D.meta.origen === 'historico', y0 = new Date(dMin * MS).getUTCFullYear(), y1 = new Date(dMax * MS).getUTCFullYear(), anio = y0 === y1 ? String(y0) : y0 + ' – ' + y1;
   document.title = hist ? 'Dashboard Sísmico ' + anio : 'Dashboard Sísmico · en directo';
   ip.innerHTML = `<h2 class="cr-tit">Acerca de este dashboard</h2>
